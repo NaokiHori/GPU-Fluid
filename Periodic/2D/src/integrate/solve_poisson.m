@@ -48,19 +48,15 @@ int solve_poisson_data_initialize(
   const double * const lower_diagonals = solve_poisson_data->solve_poisson_y_data.lower_diagonals;
   const double * const upper_diagonals = solve_poisson_data->solve_poisson_y_data.upper_diagonals;
   for (size_t i = 0; i < nxh; i++) {
-    const double eigenvalue = eigenvalues[i];
-    // compute the following while mitigating rounding errors
-    // pivots[j] =
-    //   (lowers[j] + uppers[j] + eigenvalue) - lowers[j] * uppers[j - 1] / pivots[j - 1]
-    double slack = lower_diagonals[0] - eigenvalue;
-    double pivot = upper_diagonals[0] + slack;
-    ptr_inverse_values[0 * nxh + i] = - 1. / pivot;
+    // eigenvalues are non-positive, while lower/upper diagonals are positive
+    const double eigenvalue_negative = - eigenvalues[i];
+    double r = eigenvalue_negative + lower_diagonals[0];
+    ptr_inverse_values[0 * nxh + i] = - 1. / (upper_diagonals[0] + r);
     for (size_t j = 1; j < ny; j++) {
-      slack = - eigenvalue + lower_diagonals[j] * (slack / pivot);
-      pivot = upper_diagonals[j] + slack;
+      r = eigenvalue_negative + lower_diagonals[j] * (r / (upper_diagonals[j - 1] + r));
       ptr_inverse_values[j * nxh + i] = 0 == i && ny - 1 == j
         ? 0.
-        : - 1. / pivot;
+        : - 1. / (upper_diagonals[j] + r);
     }
   }
   return 0;

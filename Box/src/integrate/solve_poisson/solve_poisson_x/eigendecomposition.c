@@ -5,9 +5,11 @@
 #include "./eigendecomposition.h"
 
 static bool is_converged(
-    const double sub_diagonal
+    const double sub_diagonal,
+    const double main_diagonals[2]
 ) {
-  return fabs(sub_diagonal) < DBL_EPSILON;
+  return fabs(sub_diagonal)
+    <= DBL_EPSILON * (fabs(main_diagonals[0]) + fabs(main_diagonals[1]));
 }
 
 // compute Wilkinson's shift
@@ -184,6 +186,20 @@ static int converge_range(
   const size_t n_end = current_range->n_end;
   // the maximum number of iterations is defined for safety: should not reach
   for (size_t iter = 0; iter < iter_max * (n_end - n_start); iter++) {
+    // check deflation point
+    for (size_t n = n_start; n < n_end - 1; n++) {
+      if (!is_converged(
+          sub_diagonals[n],
+          (double [2]){main_diagonals[n], main_diagonals[n + 1]}
+      )) {
+        continue;
+      }
+      // split the block into two sub blocks at the deflation point,
+      //   which are registered to the todo list (stack)
+      push_stack(stack, (range_t){.n_start = n_start, .n_end = n + 1});
+      push_stack(stack, (range_t){.n_start = n + 1, .n_end = n_end});
+      return 0;
+    }
     // process block
     double shift = 0.;
     compute_shift(main_diagonals, sub_diagonals, n_end, &shift);
@@ -196,17 +212,6 @@ static int converge_range(
         sub_diagonals,
         eigenvectors_transposed
     );
-    // check deflation point
-    for (size_t n = n_start; n < n_end - 1; n++) {
-      if (!is_converged(sub_diagonals[n])) {
-        continue;
-      }
-      // split the block into two sub blocks at the deflation point,
-      //   which are registered to the todo list (stack)
-      push_stack(stack, (range_t){.n_start = n_start, .n_end = n + 1});
-      push_stack(stack, (range_t){.n_start = n + 1, .n_end = n_end});
-      return 0;
-    }
   }
   return 1;
 }

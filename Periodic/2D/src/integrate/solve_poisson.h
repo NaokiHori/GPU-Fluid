@@ -22,7 +22,7 @@ typedef struct {
   compute_right_hand_side_data_t compute_right_hand_side_data;
   // input and output
   id<MTLBuffer> values;
-  // pre-computed values of system
+  // pre-computed values of tridiagonal system
   id<MTLBuffer> inverse_values;
 } solve_poisson_data_t;
 

@@ -55,6 +55,7 @@ int main(
     if (0 != integrate_data_initialize(
         device,
         &domain,
+        &flow_solver,
         max_batch_size,
         &integrate_data
     )) {

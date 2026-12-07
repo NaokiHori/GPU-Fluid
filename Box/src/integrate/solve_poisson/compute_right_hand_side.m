@@ -23,7 +23,7 @@ int compute_right_hand_side_initialize(
 int compute_right_hand_side(
     const domain_t * const domain,
     compute_right_hand_side_data_t * const compute_right_hand_side_data,
-    id<MTLComputeCommandEncoder> encoder,
+    MPSCommandBuffer * const command_buffer,
     const float runge_kutta_coefficient_implicit,
     id<MTLBuffer> mtl_buffer_dt,
     id<MTLBuffer> ux,
@@ -32,6 +32,7 @@ int compute_right_hand_side(
 ) {
   const size_t nx = domain->x_coordinate.nitems;
   const size_t ny = domain->y_coordinate.nitems;
+  id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
   [encoder setComputePipelineState:compute_right_hand_side_data->compute_pipeline.pipeline_state];
   [encoder setBytes:&runge_kutta_coefficient_implicit length:sizeof(float) atIndex:0];
   [encoder setBuffer:mtl_buffer_dt offset:0 atIndex:1];
@@ -44,6 +45,7 @@ int compute_right_hand_side(
   MTLSize grid_size = MTLSizeMake(nx + 1, ny + 1, 1);
   MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
   [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder endEncoding];
   return 0;
 }
 

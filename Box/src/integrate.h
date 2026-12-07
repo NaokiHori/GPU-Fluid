@@ -24,6 +24,7 @@ typedef struct {
 extern int integrate_data_initialize(
     id<MTLDevice> device,
     const domain_t * const domain,
+    const flow_solver_t * const flow_solver,
     const size_t max_batch_size,
     integrate_data_t * const integrate_data
 );

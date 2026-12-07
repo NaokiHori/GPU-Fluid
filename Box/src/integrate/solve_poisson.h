@@ -29,13 +29,14 @@ typedef struct {
 extern int solve_poisson_data_initialize(
     id<MTLDevice> device,
     const domain_t * const domain,
+    id<MTLBuffer> physical,
     solve_poisson_data_t * const solve_poisson_data
 );
 
 extern int solve_poisson(
     const domain_t * const domain,
     solve_poisson_data_t * const solve_poisson_data,
-    id<MTLComputeCommandEncoder> encoder,
+    MPSCommandBuffer * const command_buffer,
     const runge_kutta_coefficient_t * const runge_kutta_coefficient,
     id<MTLBuffer> mtl_buffer_dt,
     flow_field_t * const flow_field,

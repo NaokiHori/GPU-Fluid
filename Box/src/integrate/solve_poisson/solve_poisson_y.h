@@ -3,6 +3,7 @@
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 
 #include "compute_pipeline.h"
 #include "domain.h"
@@ -24,7 +25,7 @@ extern int solve_poisson_y_data_initialize(
 extern int solve_poisson_y(
     const domain_t * const domain,
     solve_poisson_y_data_t * const solve_poisson_y_data,
-    id<MTLComputeCommandEncoder> encoder,
+    MPSCommandBuffer * const command_buffer,
     id<MTLBuffer> mtl_buffer_inverse_values,
     id<MTLBuffer> mtl_buffer_values
 );

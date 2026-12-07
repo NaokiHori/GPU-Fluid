@@ -54,11 +54,12 @@ int solve_poisson_y_data_initialize(
 int solve_poisson_y(
     const domain_t * const domain,
     solve_poisson_y_data_t * const solve_poisson_y_data,
-    id<MTLComputeCommandEncoder> encoder,
+    MPSCommandBuffer * const command_buffer,
     id<MTLBuffer> mtl_buffer_inverse_values,
     id<MTLBuffer> mtl_buffer_values
 ) {
   const size_t nx = domain->x_coordinate.nitems;
+  id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
   [encoder setComputePipelineState:solve_poisson_y_data->compute_pipeline.pipeline_state];
   [encoder setBuffer:solve_poisson_y_data->mtl_buffer_lower_diagonals offset:0 atIndex:0];
   [encoder setBuffer:solve_poisson_y_data->mtl_buffer_upper_diagonals offset:0 atIndex:1];
@@ -70,6 +71,7 @@ int solve_poisson_y(
   NSUInteger thread_group_size_value = MIN(nx, max_threads);
   MTLSize thread_group_size = MTLSizeMake(thread_group_size_value, 1, 1);
   [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder endEncoding];
   return 0;
 }
 

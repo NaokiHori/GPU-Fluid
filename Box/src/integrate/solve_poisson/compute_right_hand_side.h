@@ -3,6 +3,7 @@
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 
 #include "compute_pipeline.h"
 #include "domain.h"
@@ -20,7 +21,7 @@ extern int compute_right_hand_side_initialize(
 extern int compute_right_hand_side(
     const domain_t * const domain,
     compute_right_hand_side_data_t * const compute_right_hand_side_data,
-    id<MTLComputeCommandEncoder> encoder,
+    MPSCommandBuffer * const command_buffer,
     const float runge_kutta_coefficient_implicit,
     id<MTLBuffer> mtl_buffer_dt,
     id<MTLBuffer> ux,

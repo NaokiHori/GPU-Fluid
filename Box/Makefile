@@ -1,7 +1,7 @@
 CC     := clang
 CFLAG  := -std=c99 -Wall -Wextra -Wpedantic -O3
 INC    := -Iinclude
-LIB    := -lm -framework Metal -framework Foundation
+LIB    := -lm -framework Metal -framework Foundation -framework MetalPerformanceShaders
 SRCDIR := src
 OBJDIR := obj
 SRCS   := $(shell find $(SRCDIR) -type f \( -name "*.c" -o -name "*.m" \))

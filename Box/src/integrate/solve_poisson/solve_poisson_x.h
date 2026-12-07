@@ -3,30 +3,31 @@
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 
-#include "compute_pipeline.h"
 #include "domain.h"
 
 typedef struct {
-  compute_pipeline_t compute_pipeline;
-  id<MTLBuffer> forward_operator;
-  id<MTLBuffer> backward_operator;
+  MPSMatrixMultiplication * matrix_multiplication;
+  MPSMatrix * physical;
+  MPSMatrix * spectral;
+  MPSMatrix * forward_operator;
+  MPSMatrix * backward_operator;
   double * eigenvalues;
 } solve_poisson_x_data_t;
 
 extern int solve_poisson_x_data_initialize(
     id<MTLDevice> device,
     const domain_t * const domain,
-    solve_poisson_x_data_t * const solve_poisson_x_data
+    solve_poisson_x_data_t * const solve_poisson_x_data,
+    id<MTLBuffer> physical,
+    id<MTLBuffer> spectral
 );
 
 extern int solve_poisson_x(
-    const domain_t * const domain,
     solve_poisson_x_data_t * const solve_poisson_x_data,
-    id<MTLComputeCommandEncoder> encoder,
-    id<MTLBuffer> operator,
-    id<MTLBuffer> in,
-    id<MTLBuffer> out
+    MPSCommandBuffer * const command_buffer,
+    const bool is_forward
 );
 
 #endif // SOLVE_POISSON_X_H

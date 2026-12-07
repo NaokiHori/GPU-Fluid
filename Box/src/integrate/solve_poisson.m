@@ -5,6 +5,7 @@
 int solve_poisson_data_initialize(
     id<MTLDevice> device,
     const domain_t * const domain,
+    id<MTLBuffer> physical,
     solve_poisson_data_t * const solve_poisson_data
 ) {
   const size_t nx = domain->x_coordinate.nitems;
@@ -23,7 +24,9 @@ int solve_poisson_data_initialize(
   if (0 != solve_poisson_x_data_initialize(
       device,
       domain,
-      &solve_poisson_data->solve_poisson_x_data
+      &solve_poisson_data->solve_poisson_x_data,
+      physical,
+      solve_poisson_data->values
   )) {
     return 1;
   }
@@ -62,7 +65,7 @@ int solve_poisson_data_initialize(
 int solve_poisson(
     const domain_t * const domain,
     solve_poisson_data_t * const solve_poisson_data,
-    id<MTLComputeCommandEncoder> encoder,
+    MPSCommandBuffer * const command_buffer,
     const runge_kutta_coefficient_t * const runge_kutta_coefficient,
     id<MTLBuffer> mtl_buffer_dt,
     flow_field_t * const flow_field,
@@ -71,7 +74,7 @@ int solve_poisson(
   if (0 != compute_right_hand_side(
       domain,
       &solve_poisson_data->compute_right_hand_side_data,
-      encoder,
+      command_buffer,
       runge_kutta_coefficient->implicit,
       mtl_buffer_dt,
       flow_field->ux,
@@ -81,31 +84,25 @@ int solve_poisson(
     return 1;
   }
   if (0 != solve_poisson_x(
-      domain,
       &solve_poisson_data->solve_poisson_x_data,
-      encoder,
-      solve_poisson_data->solve_poisson_x_data.forward_operator,
-      flow_solver->scalar_potential,
-      solve_poisson_data->values
+      command_buffer,
+      true
   )) {
     return 1;
   }
   if (0 != solve_poisson_y(
       domain,
       &solve_poisson_data->solve_poisson_y_data,
-      encoder,
+      command_buffer,
       solve_poisson_data->inverse_values,
       solve_poisson_data->values
   )) {
     return 1;
   }
   if (0 != solve_poisson_x(
-      domain,
       &solve_poisson_data->solve_poisson_x_data,
-      encoder,
-      solve_poisson_data->solve_poisson_x_data.backward_operator,
-      solve_poisson_data->values,
-      flow_solver->scalar_potential
+      command_buffer,
+      false
   )) {
     return 1;
   }

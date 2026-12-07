@@ -18,11 +18,10 @@ typedef struct {
 
 typedef struct {
   x_fft_plan_t fft_plan;
-  id<MTLBuffer> eigenvalues;
+  double * eigenvalues;
 } solve_poisson_x_data_t;
 
 extern int solve_poisson_x_data_initialize(
-    id<MTLDevice> device,
     MPSGraph * const graph,
     const domain_t * const domain,
     id<MTLBuffer> buffer_physical,

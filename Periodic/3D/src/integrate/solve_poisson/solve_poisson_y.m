@@ -1,4 +1,4 @@
-#include "shared_buffer.h"
+#include "memory.h"
 #include "./solve_poisson_y.h"
 
 static int y_fft_plan_initialize(
@@ -70,7 +70,6 @@ static int y_fft_plan_initialize(
 }
 
 int solve_poisson_y_data_initialize(
-    id<MTLDevice> device,
     MPSGraph * const graph,
     const domain_t * const domain,
     id<MTLBuffer> buffer_intermediate,
@@ -81,11 +80,10 @@ int solve_poisson_y_data_initialize(
   const size_t nx = domain->x_coordinate.nitems;
   const size_t ny = domain->y_coordinate.nitems;
   const size_t nz = domain->z_coordinate.nitems;
-  id<MTLBuffer> * const eigenvalues = &solve_poisson_y_data->eigenvalues;
-  *eigenvalues = create_shared_buffer(device, ny * sizeof(float));
-  float * const ptr_eigenvalues = [*eigenvalues contents];
+  double ** const eigenvalues = &solve_poisson_y_data->eigenvalues;
+  *eigenvalues = memory_alloc(ny, sizeof(double));
   for (size_t n = 0; n < ny; n++) {
-    ptr_eigenvalues[n] = - pow(2. / ly * ny * sin(M_PI * n / ny), 2.);
+    (*eigenvalues)[n] = - pow(2. / ly * ny * sin(M_PI * n / ny), 2.);
   }
   if (0 != y_fft_plan_initialize(
       graph,

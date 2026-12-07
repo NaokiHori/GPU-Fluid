@@ -1,4 +1,4 @@
-#include "shared_buffer.h"
+#include "memory.h"
 #include "./solve_poisson_x.h"
 
 static int x_fft_plan_initialize(
@@ -71,7 +71,6 @@ static int x_fft_plan_initialize(
 }
 
 int solve_poisson_x_data_initialize(
-    id<MTLDevice> device,
     MPSGraph * const graph,
     const domain_t * const domain,
     id<MTLBuffer> buffer_physical,
@@ -83,11 +82,10 @@ int solve_poisson_x_data_initialize(
   const size_t ny = domain->y_coordinate.nitems;
   const size_t nz = domain->z_coordinate.nitems;
   const size_t nxh = nx / 2 + 1;
-  id<MTLBuffer> * const eigenvalues = &solve_poisson_x_data->eigenvalues;
-  *eigenvalues = create_shared_buffer(device, nxh * sizeof(float));
-  float * const ptr_eigenvalues = [*eigenvalues contents];
+  double ** const eigenvalues = &solve_poisson_x_data->eigenvalues;
+  *eigenvalues = memory_alloc(nxh, sizeof(double));
   for (size_t n = 0; n < nxh; n++) {
-    ptr_eigenvalues[n] = - pow(2. / lx * nx * sin(M_PI * n / nx), 2.);
+    (*eigenvalues)[n] = - pow(2. / lx * nx * sin(M_PI * n / nx), 2.);
   }
   if (0 != x_fft_plan_initialize(
       graph,

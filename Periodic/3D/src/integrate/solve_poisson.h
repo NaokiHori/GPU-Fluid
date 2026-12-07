@@ -17,7 +17,6 @@
 
 typedef struct {
   // common
-  id<MTLBuffer> buf;
   MPSGraph * graph;
   // x: fft
   solve_poisson_x_data_t solve_poisson_x_data;
@@ -27,6 +26,10 @@ typedef struct {
   solve_poisson_z_data_t solve_poisson_z_data;
   // setup
   compute_right_hand_side_data_t compute_right_hand_side_data;
+  // auxiliary buffer
+  id<MTLBuffer> intermediate;
+  // pre-computed values of tridiagonal system
+  id<MTLBuffer> inverse_values;
 } solve_poisson_data_t;
 
 extern int solve_poisson_data_initialize(

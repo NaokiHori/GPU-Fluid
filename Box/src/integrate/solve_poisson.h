@@ -14,14 +14,16 @@
 #include "./solve_poisson/solve_poisson_y.h"
 
 typedef struct {
-  // common
-  id<MTLBuffer> buf;
   // x: gemm
   solve_poisson_x_data_t solve_poisson_x_data;
   // y: tdma
   solve_poisson_y_data_t solve_poisson_y_data;
   // setup
   compute_right_hand_side_data_t compute_right_hand_side_data;
+  // input and output
+  id<MTLBuffer> values;
+  // pre-computed values of system
+  id<MTLBuffer> inverse_values;
 } solve_poisson_data_t;
 
 extern int solve_poisson_data_initialize(

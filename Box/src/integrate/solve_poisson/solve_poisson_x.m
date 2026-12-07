@@ -38,10 +38,10 @@ int solve_poisson_x_data_initialize(
   }
   id<MTLBuffer> * const forward_operator = &solve_poisson_x_data->forward_operator;
   id<MTLBuffer> * const backward_operator = &solve_poisson_x_data->backward_operator;
-  id<MTLBuffer> * const eigenvalues = &solve_poisson_x_data->eigenvalues;
+  double ** const eigenvalues = &solve_poisson_x_data->eigenvalues;
   *forward_operator = create_shared_buffer(device, nx * nx * sizeof(float));
   *backward_operator = create_shared_buffer(device, nx * nx * sizeof(float));
-  *eigenvalues = create_shared_buffer(device, nx * sizeof(float));
+  *eigenvalues = memory_alloc(nx, sizeof(double));
   // apply symmetrization and pass main/sub diagonal components to the eigendecomposition engine
   const coordinate_t * const x_coordinate = &domain->x_coordinate;
   const tridiagonal_t * const center_laplace_operators = &x_coordinate->center_laplace_operators;
@@ -68,25 +68,19 @@ int solve_poisson_x_data_initialize(
       / face_scale_factors[n];
   }
   // find eigenvalues / eigenvectors
-  double * const d_eigenvalues = memory_alloc(nx, sizeof(double));
   if (0 != compute_eigendecomposition(
       8,
       nx,
       main_diagonals,
       sub_diagonals,
-      d_eigenvalues,
+      *eigenvalues,
       eigenvectors_transposed
   )) {
     return 1;
   }
-  if (0 != sort_eigendecomposition(nx, compare_eigen_pairs, d_eigenvalues, eigenvectors_transposed)) {
+  if (0 != sort_eigendecomposition(nx, compare_eigen_pairs, *eigenvalues, eigenvectors_transposed)) {
     return 1;
   }
-  float * const ptr_eigenvalues = [*eigenvalues contents];
-  for (size_t n = 0; n < nx; n++) {
-    ptr_eigenvalues[n] = d_eigenvalues[n];
-  }
-  memory_free(d_eigenvalues);
   // apply symmetrization operator to find forward / backward operators (between physical and spectral domains)
   // NOTE: notice the index difference (scale factors are defined on the domain whereas operators are pure matrices not recognizing the domain)
   float * const ptr_forward_operator = [*forward_operator contents];

@@ -11,7 +11,7 @@ typedef struct {
   compute_pipeline_t compute_pipeline;
   id<MTLBuffer> forward_operator;
   id<MTLBuffer> backward_operator;
-  id<MTLBuffer> eigenvalues;
+  double * eigenvalues;
 } solve_poisson_x_data_t;
 
 extern int solve_poisson_x_data_initialize(

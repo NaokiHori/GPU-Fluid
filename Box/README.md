@@ -23,5 +23,5 @@ Contour images are dumped to `output/image` with `PPM` format.
 - Fractional-step method
 - Three-stage Runge-Kutta integrator
 - Semi-implicit treatment (Crank-Nicolson scheme) in the two directions with approximate factorization to get independent tridiagonal linear systems
-- GEMM-based eigendecomposition in the periodic directions, Thomas algorithm in the wall-normal direction to solve Poisson equations
+- GEMM-based eigendecomposition in the horizontal direction, Thomas algorithm in the vertical direction to solve Poisson equations
 

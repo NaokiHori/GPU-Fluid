@@ -78,9 +78,10 @@ int solve_poisson_x_data_initialize(
   const double lx = domain->x_coordinate.length;
   const size_t nx = domain->x_coordinate.nitems;
   const size_t ny = domain->y_coordinate.nitems;
+  const size_t nxh = nx / 2 + 1;
   double ** const eigenvalues = &solve_poisson_x_data->eigenvalues;
-  *eigenvalues = memory_alloc(nx, sizeof(double));
-  for (size_t n = 0; n < nx; n++) {
+  *eigenvalues = memory_alloc(nxh, sizeof(double));
+  for (size_t n = 0; n < nxh; n++) {
     (*eigenvalues)[n] = - pow(2. / lx * nx * sin(M_PI * n / nx), 2.);
   }
   MPSGraph ** const graph = &solve_poisson_x_data->graph;

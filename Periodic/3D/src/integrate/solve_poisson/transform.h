@@ -1,5 +1,5 @@
-#if !defined(SOLVE_POISSON_X_H)
-#define SOLVE_POISSON_X_H
+#if !defined(TRANSFORM_H)
+#define TRANSFORM_H
 
 #import <Metal/Metal.h>
 #import <MetalPerformanceShaders/MetalPerformanceShaders.h>
@@ -14,26 +14,27 @@ typedef struct {
   MPSGraphTensorDataDictionary * forward_results_dictionary;
   MPSGraphTensorDataDictionary * backward_feeds;
   MPSGraphTensorDataDictionary * backward_results_dictionary;
-} x_fft_plan_t;
+} xy_fft_plan_t;
 
 typedef struct {
-  x_fft_plan_t fft_plan;
-  double * eigenvalues;
-} solve_poisson_x_data_t;
+  xy_fft_plan_t fft_plan;
+  double * x_eigenvalues;
+  double * y_eigenvalues;
+} transform_data_t;
 
-extern int solve_poisson_x_data_initialize(
+extern int transform_data_initialize(
     MPSGraph * const graph,
     const domain_t * const domain,
     id<MTLBuffer> buffer_physical,
-    id<MTLBuffer> buffer_intermediate,
-    solve_poisson_x_data_t * const solve_poisson_x_data
+    id<MTLBuffer> buffer_spectral,
+    transform_data_t * const transform_data
 );
 
-extern int solve_poisson_x(
+extern int transform(
     MPSGraph * const graph,
-    solve_poisson_x_data_t * const solve_poisson_x_data,
+    transform_data_t * const transform_data,
     MPSCommandBuffer * const command_buffer,
     const bool is_forward
 );
 
-#endif // SOLVE_POISSON_X_H
+#endif // TRANSFORM_H

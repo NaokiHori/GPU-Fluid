@@ -11,23 +11,20 @@
 #include "flow_solver.h"
 #include "./runge_kutta.h"
 #include "./solve_poisson/compute_right_hand_side.h"
-#include "./solve_poisson/solve_poisson_x.h"
-#include "./solve_poisson/solve_poisson_y.h"
-#include "./solve_poisson/solve_poisson_z.h"
+#include "./solve_poisson/solve_tridiagonal_system.h"
+#include "./solve_poisson/transform.h"
 
 typedef struct {
   // common
   MPSGraph * graph;
-  // x: fft
-  solve_poisson_x_data_t solve_poisson_x_data;
-  // y: fft
-  solve_poisson_y_data_t solve_poisson_y_data;
+  // x and y: fft
+  transform_data_t transform_data;
   // z: tdma
-  solve_poisson_z_data_t solve_poisson_z_data;
+  solve_tridiagonal_system_data_t solve_tridiagonal_system_data;
   // setup
   compute_right_hand_side_data_t compute_right_hand_side_data;
   // auxiliary buffer
-  id<MTLBuffer> intermediate;
+  id<MTLBuffer> auxiliary;
   // pre-computed values of tridiagonal system
   id<MTLBuffer> inverse_values;
 } solve_poisson_data_t;

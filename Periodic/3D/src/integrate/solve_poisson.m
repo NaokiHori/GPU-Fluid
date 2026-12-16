@@ -15,7 +15,7 @@ int solve_poisson_data_initialize(
   const size_t nxh = nx / 2 + 1;
   MPSGraph ** const graph = &solve_poisson_data->graph;
   *graph = [MPSGraph new];
-  solve_poisson_data->intermediate = create_shared_buffer(
+  solve_poisson_data->auxiliary = create_shared_buffer(
       device,
       nxh * ny * nz * sizeof(float complex)
   );
@@ -26,28 +26,19 @@ int solve_poisson_data_initialize(
   )) {
     return 1;
   }
-  if (0 != solve_poisson_x_data_initialize(
+  if (0 != transform_data_initialize(
       *graph,
       domain,
       buffer,
-      solve_poisson_data->intermediate,
-      &solve_poisson_data->solve_poisson_x_data
+      solve_poisson_data->auxiliary,
+      &solve_poisson_data->transform_data
   )) {
     return 1;
   }
-  if (0 != solve_poisson_y_data_initialize(
-      *graph,
-      domain,
-      solve_poisson_data->intermediate,
-      buffer,
-      &solve_poisson_data->solve_poisson_y_data
-  )) {
-    return 1;
-  }
-  if (0 != solve_poisson_z_data_initialize(
+  if (0 != solve_tridiagonal_system_data_initialize(
       device,
       domain,
-      &solve_poisson_data->solve_poisson_z_data
+      &solve_poisson_data->solve_tridiagonal_system_data
   )) {
     return 1;
   }
@@ -58,10 +49,10 @@ int solve_poisson_data_initialize(
       nxh * ny * nz * sizeof(float)
   );
   float * const ptr_inverse_values = [*inverse_values contents];
-  const double * const x_eigenvalues = solve_poisson_data->solve_poisson_x_data.eigenvalues;
-  const double * const y_eigenvalues = solve_poisson_data->solve_poisson_y_data.eigenvalues;
-  const double * const lower_diagonals = solve_poisson_data->solve_poisson_z_data.lower_diagonals;
-  const double * const upper_diagonals = solve_poisson_data->solve_poisson_z_data.upper_diagonals;
+  const double * const x_eigenvalues = solve_poisson_data->transform_data.x_eigenvalues;
+  const double * const y_eigenvalues = solve_poisson_data->transform_data.y_eigenvalues;
+  const double * const lower_diagonals = solve_poisson_data->solve_tridiagonal_system_data.lower_diagonals;
+  const double * const upper_diagonals = solve_poisson_data->solve_tridiagonal_system_data.upper_diagonals;
   for (size_t j = 0; j < ny; j++) {
     const double y_eigenvalue = y_eigenvalues[j];
     for (size_t i = 0; i < nxh; i++) {
@@ -103,42 +94,26 @@ int solve_poisson(
   )) {
     return 1;
   }
-  if (0 != solve_poisson_x(
+  if (0 != transform(
       solve_poisson_data->graph,
-      &solve_poisson_data->solve_poisson_x_data,
+      &solve_poisson_data->transform_data,
       command_buffer,
       true
   )) {
     return 1;
   }
-  if (0 != solve_poisson_y(
-      solve_poisson_data->graph,
-      &solve_poisson_data->solve_poisson_y_data,
-      command_buffer,
-      true
-  )) {
-    return 1;
-  }
-  if (0 != solve_poisson_z(
+  if (0 != solve_tridiagonal_system(
       domain,
-      &solve_poisson_data->solve_poisson_z_data,
+      &solve_poisson_data->solve_tridiagonal_system_data,
       command_buffer,
       solve_poisson_data->inverse_values,
-      flow_solver->scalar_potential
+      solve_poisson_data->auxiliary
   )) {
     return 1;
   }
-  if (0 != solve_poisson_y(
+  if (0 != transform(
       solve_poisson_data->graph,
-      &solve_poisson_data->solve_poisson_y_data,
-      command_buffer,
-      false
-  )) {
-    return 1;
-  }
-  if (0 != solve_poisson_x(
-      solve_poisson_data->graph,
-      &solve_poisson_data->solve_poisson_x_data,
+      &solve_poisson_data->transform_data,
       command_buffer,
       false
   )) {

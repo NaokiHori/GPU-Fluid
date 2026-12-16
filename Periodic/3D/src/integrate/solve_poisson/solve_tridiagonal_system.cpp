@@ -2,7 +2,7 @@
 
 using namespace metal;
 
-kernel void solve_poisson_z(
+kernel void solve_tridiagonal_system(
     device const float * const lower_diagonals [[buffer(0)]],
     device const float * const upper_diagonals [[buffer(1)]],
     device const float * const inverse_values [[buffer(2)]],

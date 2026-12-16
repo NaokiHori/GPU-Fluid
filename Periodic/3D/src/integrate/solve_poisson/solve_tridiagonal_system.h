@@ -1,5 +1,5 @@
-#if !defined(SOLVE_POISSON_Z_H)
-#define SOLVE_POISSON_Z_H
+#if !defined(SOLVE_TRIDIAGONAL_SYSTEM_H)
+#define SOLVE_TRIDIAGONAL_SYSTEM_H
 
 #import <Foundation/Foundation.h>
 #import <MetalPerformanceShaders/MetalPerformanceShaders.h>
@@ -14,20 +14,20 @@ typedef struct {
   id<MTLBuffer> mtl_buffer_upper_diagonals;
   double * lower_diagonals;
   double * upper_diagonals;
-} solve_poisson_z_data_t;
+} solve_tridiagonal_system_data_t;
 
-extern int solve_poisson_z_data_initialize(
+extern int solve_tridiagonal_system_data_initialize(
     id<MTLDevice> device,
     const domain_t * const domain,
-    solve_poisson_z_data_t * const solve_poisson_z_data
+    solve_tridiagonal_system_data_t * const solve_tridiagonal_system_data
 );
 
-extern int solve_poisson_z(
+extern int solve_tridiagonal_system(
     const domain_t * const domain,
-    solve_poisson_z_data_t * const solve_poisson_z_data,
+    solve_tridiagonal_system_data_t * const solve_tridiagonal_system_data,
     MPSCommandBuffer * const command_buffer,
     id<MTLBuffer> mtl_buffer_inverse_values,
     id<MTLBuffer> mtl_buffer_values
 );
 
-#endif // SOLVE_POISSON_Z_H
+#endif // SOLVE_TRIDIAGONAL_SYSTEM_H

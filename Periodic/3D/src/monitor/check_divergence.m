@@ -27,11 +27,15 @@ int check_divergence_data_initialize(
         @"NZ": @(nz),
         @"HX": @(lx / nx),
         @"HY": @(ly / ny),
-        @"THREADGROUP_WIDTH": @(*threadgroup_width),
-        @"THREADGROUP_HEIGHT": @(*threadgroup_height),
-        @"THREADGROUP_DEPTH": @(*threadgroup_depth),
+        @"MAX_SIMD_GROUPS": @(COMPUTE_PIPELINE_MAX_SIMD_GROUPS),
       },
       MTLSizeMake(*threadgroup_width, *threadgroup_height, *threadgroup_depth),
+      &check_divergence_data->compute_pipeline
+  )) {
+    return 1;
+  }
+  if (0 != compute_pipeline_check_simd_groups(
+      "check_divergence",
       &check_divergence_data->compute_pipeline
   )) {
     return 1;

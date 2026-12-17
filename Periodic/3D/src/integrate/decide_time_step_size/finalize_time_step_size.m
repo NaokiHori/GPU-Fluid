@@ -20,10 +20,16 @@ int finalize_time_step_size_data_initialize(
       "src/integrate/decide_time_step_size/finalize_time_step_size.metal",
       "finalize_time_step_size",
       @{
-        @"THREADGROUP_SIZE": @(threadgroup_size),
         @"NUM_GROUPS": @(max_num_threadgroups),
+        @"MAX_SIMD_GROUPS": @(COMPUTE_PIPELINE_MAX_SIMD_GROUPS),
       },
       MTLSizeMake(threadgroup_size, 1, 1),
+      &finalize_time_step_size_data->compute_pipeline
+  )) {
+    return 1;
+  }
+  if (0 != compute_pipeline_check_simd_groups(
+      "finalize_time_step_size",
       &finalize_time_step_size_data->compute_pipeline
   )) {
     return 1;

@@ -18,10 +18,15 @@ int compute_convective_rate_data_initialize(
       @{
         @"NX": @(nx),
         @"NY": @(ny),
-        @"THREADGROUP_WIDTH": @(*threadgroup_width),
-        @"THREADGROUP_HEIGHT": @(*threadgroup_height),
+        @"MAX_SIMD_GROUPS": @(COMPUTE_PIPELINE_MAX_SIMD_GROUPS),
       },
       MTLSizeMake(*threadgroup_width, *threadgroup_height, 1),
+      &compute_convective_rate_data->compute_pipeline
+  )) {
+    return 1;
+  }
+  if (0 != compute_pipeline_check_simd_groups(
+      "compute_convective_rate",
       &compute_convective_rate_data->compute_pipeline
   )) {
     return 1;

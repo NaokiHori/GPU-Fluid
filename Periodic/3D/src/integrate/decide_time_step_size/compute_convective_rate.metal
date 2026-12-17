@@ -13,19 +13,17 @@ kernel void compute_convective_rate(
     device const float * const uz [[buffer(3)]],
     device float * const convective_rate_maxs [[buffer(4)]],
     uint3 id [[thread_position_in_grid]],
-    uint thread_index_in_threadgroup [[thread_index_in_threadgroup]],
+    uint simd_lane [[thread_index_in_simdgroup]],
+    uint simd_index [[simdgroup_index_in_threadgroup]],
+    uint simds_per_threadgroup [[simdgroups_per_threadgroup]],
     uint3 threadgroup_position_in_grid [[threadgroup_position_in_grid]],
     uint3 threadgroups_per_grid [[threadgroups_per_grid]]
 ) {
   const uint i = id.x + 1;
   const uint j = id.y + 1;
   const uint k = id.z + 1;
-  //
-  threadgroup float local_convective_rate_maxs[THREADGROUP_WIDTH * THREADGROUP_HEIGHT * THREADGROUP_DEPTH];
-  threadgroup float * const local_convective_rate_max = local_convective_rate_maxs + thread_index_in_threadgroup;
-  if (NX < i || NY < j || NZ < k) {
-    *local_convective_rate_max = 0.f;
-  } else {
+  float convective_rate_max = 0.f;
+  if (i <= NX && j <= NY && k <= NZ) {
     const float hz = z_center_scale_factors[k];
     const float ux_max = max(
         fabs(UX(i    , j, k)),
@@ -39,24 +37,26 @@ kernel void compute_convective_rate(
         fabs(UZ(i, j, k    )),
         fabs(UZ(i, j, k + 1))
     );
-    *local_convective_rate_max = ux_max / HX + uy_max / HY + uz_max / hz;
+    convective_rate_max = ux_max / HX + uy_max / HY + uz_max / hz;
+  }
+  // reduce within each SIMD group first (no barrier, no threadgroup memory needed),
+  //   then reduce the partial results of all SIMD groups by the first SIMD group
+  // NOTE: MAX_SIMD_GROUPS is passed by the host, which validates the number of SIMD groups in a threadgroup
+  threadgroup float partial_maxs[MAX_SIMD_GROUPS];
+  const float simd_max_value = simd_max(convective_rate_max);
+  if (0 == simd_lane) {
+    partial_maxs[simd_index] = simd_max_value;
   }
   threadgroup_barrier(mem_flags::mem_threadgroup);
-  for (uint s = THREADGROUP_WIDTH * THREADGROUP_HEIGHT * THREADGROUP_DEPTH / 2; 0 < s; s >>= 1) {
-    if (thread_index_in_threadgroup < s) {
-      local_convective_rate_maxs[thread_index_in_threadgroup] = max(
-        local_convective_rate_maxs[thread_index_in_threadgroup],
-        local_convective_rate_maxs[thread_index_in_threadgroup + s]
-      );
+  if (0 == simd_index) {
+    // values are non-negative, thus 0 is the identity of max
+    const float group_max = simd_max(simd_lane < simds_per_threadgroup ? partial_maxs[simd_lane] : 0.f);
+    if (0 == simd_lane) {
+      const uint group_index
+        = (threadgroup_position_in_grid.z * threadgroups_per_grid.y + threadgroup_position_in_grid.y)
+        * threadgroups_per_grid.x
+        + threadgroup_position_in_grid.x;
+      convective_rate_maxs[group_index] = group_max;
     }
-    threadgroup_barrier(mem_flags::mem_threadgroup);
-  }
-  if (0 == thread_index_in_threadgroup) {
-    const uint group_index
-      = (threadgroup_position_in_grid.z * threadgroups_per_grid.y + threadgroup_position_in_grid.y)
-      * threadgroups_per_grid.x
-      + threadgroup_position_in_grid.x;
-    convective_rate_maxs[group_index] = local_convective_rate_maxs[0];
   }
 }
-

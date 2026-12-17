@@ -82,3 +82,25 @@ int compute_pipeline_initialize(
   return 0;
 }
 
+int compute_pipeline_check_simd_groups(
+    const char * const function_name,
+    const compute_pipeline_t * const compute_pipeline
+) {
+  const NSUInteger max_simd_groups = COMPUTE_PIPELINE_MAX_SIMD_GROUPS;
+  const MTLSize size = compute_pipeline->threadgroup_size;
+  const NSUInteger total = size.width * size.height * size.depth;
+  const NSUInteger simd_width = compute_pipeline->pipeline_state.threadExecutionWidth;
+  const NSUInteger num_simd_groups = (total + simd_width - 1) / simd_width;
+  if (max_simd_groups < num_simd_groups) {
+    NSLog(
+        @"[Threadgroup Error] %s: %lu SIMD groups (%lu threads / width %lu) exceed the limit %lu",
+        function_name,
+        (unsigned long)num_simd_groups,
+        (unsigned long)total,
+        (unsigned long)simd_width,
+        (unsigned long)max_simd_groups
+    );
+    return 1;
+  }
+  return 0;
+}

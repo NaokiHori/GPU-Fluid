@@ -8,6 +8,7 @@
 #include "domain.h"
 #include "flow_field.h"
 
+// ux, uy, uz, temperature
 #define NQUANTITIES 4
 
 typedef struct {

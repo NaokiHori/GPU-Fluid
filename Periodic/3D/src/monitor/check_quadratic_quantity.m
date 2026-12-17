@@ -27,12 +27,16 @@ int check_quadratic_quantity_data_initialize(
         @"NZ": @(nz),
         @"HX": @(lx / nx),
         @"HY": @(ly / ny),
-        @"THREADGROUP_WIDTH": @(*threadgroup_width),
-        @"THREADGROUP_HEIGHT": @(*threadgroup_height),
-        @"THREADGROUP_DEPTH": @(*threadgroup_depth),
         @"NQUANTITIES": @(NQUANTITIES),
+        @"MAX_SIMD_GROUPS": @(COMPUTE_PIPELINE_MAX_SIMD_GROUPS),
       },
       MTLSizeMake(*threadgroup_width, *threadgroup_height, *threadgroup_depth),
+      &check_quadratic_quantity_data->compute_pipeline
+  )) {
+    return 1;
+  }
+  if (0 != compute_pipeline_check_simd_groups(
+      "check_quadratic_quantity",
       &check_quadratic_quantity_data->compute_pipeline
   )) {
     return 1;

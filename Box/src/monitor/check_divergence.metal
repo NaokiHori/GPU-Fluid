@@ -10,20 +10,17 @@ kernel void check_divergence(
     device float * const divergence_sums [[buffer(4)]],
     device float * const divergence_maxs [[buffer(5)]],
     uint2 id [[thread_position_in_grid]],
-    uint thread_index_in_threadgroup [[thread_index_in_threadgroup]],
+    uint simd_lane [[thread_index_in_simdgroup]],
+    uint simd_index [[simdgroup_index_in_threadgroup]],
+    uint simds_per_threadgroup [[simdgroups_per_threadgroup]],
     uint2 threadgroup_position_in_grid [[threadgroup_position_in_grid]],
     uint2 threadgroups_per_grid [[threadgroups_per_grid]]
 ) {
   const uint i = id.x + 1;
   const uint j = id.y + 1;
-  threadgroup float local_divergence_sums[THREADGROUP_WIDTH * THREADGROUP_HEIGHT];
-  threadgroup float local_divergence_maxs[THREADGROUP_WIDTH * THREADGROUP_HEIGHT];
-  threadgroup float * const local_divergence_sum = local_divergence_sums + thread_index_in_threadgroup;
-  threadgroup float * const local_divergence_max = local_divergence_maxs + thread_index_in_threadgroup;
-  if (NX < i || NY < j) {
-    *local_divergence_sum = 0.f;
-    *local_divergence_max = 0.f;
-  } else {
+  float divergence_sum = 0.f;
+  float divergence_max = 0.f;
+  if (i <= NX && j <= NY) {
     const float hx = x_center_scale_factors[i];
     const float hy = y_center_scale_factors[j];
     const float duxdx = 1.f / hx * (
@@ -35,29 +32,32 @@ kernel void check_divergence(
         + uy[(j + 1) * (NX + 2) + (i    )]
     );
     const float divergence = duxdx + duydy;
-    *local_divergence_sum = divergence * hx * hy;
-    *local_divergence_max = fabs(divergence);
+    divergence_sum = divergence * hx * hy;
+    divergence_max = fabs(divergence);
+  }
+  // reduce within each SIMD group first (no barrier, no threadgroup memory needed),
+  //   then reduce the partial results of all SIMD groups by the first SIMD group
+  // NOTE: MAX_SIMD_GROUPS is passed by the host, which validates the number of SIMD groups in a threadgroup
+  threadgroup float partial_sums[MAX_SIMD_GROUPS];
+  threadgroup float partial_maxs[MAX_SIMD_GROUPS];
+  const float simd_sum_value = simd_sum(divergence_sum);
+  const float simd_max_value = simd_max(divergence_max);
+  if (0 == simd_lane) {
+    partial_sums[simd_index] = simd_sum_value;
+    partial_maxs[simd_index] = simd_max_value;
   }
   threadgroup_barrier(mem_flags::mem_threadgroup);
-  for (uint s = THREADGROUP_WIDTH * THREADGROUP_HEIGHT / 2; 0 < s; s >>= 1) {
-    if (thread_index_in_threadgroup < s) {
-      local_divergence_sums[thread_index_in_threadgroup] =
-        + local_divergence_sums[thread_index_in_threadgroup]
-        + local_divergence_sums[thread_index_in_threadgroup + s];
-      local_divergence_maxs[thread_index_in_threadgroup] = max(
-        local_divergence_maxs[thread_index_in_threadgroup],
-        local_divergence_maxs[thread_index_in_threadgroup + s]
-      );
+  if (0 == simd_index) {
+    // 0 is the identity of both sum and max (of non-negative values)
+    const float group_sum = simd_sum(simd_lane < simds_per_threadgroup ? partial_sums[simd_lane] : 0.f);
+    const float group_max = simd_max(simd_lane < simds_per_threadgroup ? partial_maxs[simd_lane] : 0.f);
+    if (0 == simd_lane) {
+      const uint group_index
+        = threadgroup_position_in_grid.y
+        * threadgroups_per_grid.x
+        + threadgroup_position_in_grid.x;
+      divergence_sums[group_index] = group_sum;
+      divergence_maxs[group_index] = group_max;
     }
-    threadgroup_barrier(mem_flags::mem_threadgroup);
-  }
-  if (0 == thread_index_in_threadgroup) {
-    const uint group_index
-      = threadgroup_position_in_grid.y
-      * threadgroups_per_grid.x
-      + threadgroup_position_in_grid.x;
-    divergence_sums[group_index] = local_divergence_sums[0];
-    divergence_maxs[group_index] = local_divergence_maxs[0];
   }
 }
-

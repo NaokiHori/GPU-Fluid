@@ -6,6 +6,9 @@
 
 #include "domain.h" // domain_t
 
+// number of fields to be updated: ux, uy, temperature
+#define N_FIELDS 3
+
 typedef struct {
   id<MTLBuffer> scalar_potential;
   // increment of each field

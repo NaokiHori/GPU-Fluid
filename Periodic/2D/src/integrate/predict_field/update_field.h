@@ -22,13 +22,18 @@ extern int update_field_data_initialize(
     update_field_data_t * const update_field_data
 );
 
+extern int update_field_prepare(
+    update_field_data_t * const update_field_data,
+    id<MTLComputeCommandEncoder> encoder,
+    id<MTLBuffer> mtl_buffer_dt,
+    const float diffusivity
+);
+
 extern int update_field(
     const domain_t * const domain,
     update_field_data_t * const update_field_data,
     id<MTLComputeCommandEncoder> encoder,
-    const float runge_kutta_coefficient_implicit,
-    id<MTLBuffer> mtl_buffer_dt,
-    const float diffusivity,
+    const size_t runge_kutta_step,
     flow_field_t * const flow_field,
     flow_solver_t * const flow_solver
 );

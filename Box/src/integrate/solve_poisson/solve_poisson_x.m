@@ -62,10 +62,12 @@ int solve_poisson_x_data_initialize(
       *eigenvalues,
       eigenvectors_transposed
   )) {
+    NSLog(@"[Eigendecomposition Error] failed to converge (nx: %lu)", (unsigned long)nx);
     return_value = 1;
     goto abort;
   }
   if (0 != sort_eigendecomposition(nx, compare_eigen_pairs, *eigenvalues, eigenvectors_transposed)) {
+    NSLog(@"[Eigendecomposition Error] failed to sort eigenpairs (nx: %lu)", (unsigned long)nx);
     return_value = 1;
     goto abort;
   }

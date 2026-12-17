@@ -109,7 +109,7 @@ int main(
   for (double time = 0.; time < time_max; ) {
     @autoreleasepool {
       static size_t step = 0;
-      integrate(
+      if (0 != integrate(
           max_batch_size,
           &domain,
           &impose_boundary_condition_data,
@@ -120,7 +120,9 @@ int main(
           &flow_solver,
           &step,
           &time
-      );
+      )) {
+        return 1;
+      }
       // post process
       if (next.monitor < step) {
         monitor(queue, &monitor_data, step, time, &domain, &flow_field);

@@ -73,15 +73,18 @@ int integrate(
       {
         id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
         if (0 == runge_kutta_step) {
-          decide_time_step_size(
+          if (0 != decide_time_step_size(
               domain,
               &integrate_data->decide_time_step_size_data,
               encoder,
               flow_field,
               batch
-          );
+          )) {
+            [encoder endEncoding];
+            return 1;
+          }
         }
-        predict_field(
+        if (0 != predict_field(
             domain,
             &integrate_data->predict_field_data,
             encoder,
@@ -90,16 +93,22 @@ int integrate(
             diffusivity,
             flow_field,
             flow_solver
-        );
-        impose_boundary_condition(
+        )) {
+          [encoder endEncoding];
+          return 1;
+        }
+        if (0 != impose_boundary_condition(
             domain,
             impose_boundary_condition_data,
             encoder,
             flow_field
-        );
+        )) {
+          [encoder endEncoding];
+          return 1;
+        }
         [encoder endEncoding];
       }
-      solve_poisson(
+      if (0 != solve_poisson(
           domain,
           &integrate_data->solve_poisson_data,
           command_buffer,
@@ -107,10 +116,12 @@ int integrate(
           mtl_buffer_dt,
           flow_field,
           flow_solver
-      );
+      )) {
+        return 1;
+      }
       {
         id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
-        correct_field(
+        if (0 != correct_field(
             domain,
             &integrate_data->correct_field_data,
             encoder,
@@ -119,7 +130,10 @@ int integrate(
             diffusivity,
             flow_field,
             flow_solver
-        );
+        )) {
+          [encoder endEncoding];
+          return 1;
+        }
         [encoder endEncoding];
       }
     }

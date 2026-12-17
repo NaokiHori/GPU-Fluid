@@ -10,7 +10,7 @@ int solve_poisson_data_initialize(
 ) {
   const size_t nx = domain->x_coordinate.nitems;
   const size_t ny = domain->y_coordinate.nitems;
-  solve_poisson_data->values = create_shared_buffer(
+  solve_poisson_data->values = create_shared_buffer_or_die(
       device,
       domain->x_coordinate.nitems * domain->y_coordinate.nitems * sizeof(float)
   );
@@ -39,7 +39,7 @@ int solve_poisson_data_initialize(
   }
   // pre-compute quantities used by the kernel tridiagonal solver
   id<MTLBuffer> * const inverse_values = &solve_poisson_data->inverse_values;
-  *inverse_values = create_shared_buffer(
+  *inverse_values = create_shared_buffer_or_die(
       device,
       nx * ny * sizeof(float)
   );

@@ -40,8 +40,8 @@ int visualize_data_initialize(
   )) {
     return 1;
   }
-  visualize_data->mtl_buffer_x_centers = create_shared_buffer(device, (nx + 2) * sizeof(float));
-  visualize_data->mtl_buffer_y_centers = create_shared_buffer(device, (ny + 2) * sizeof(float));
+  visualize_data->mtl_buffer_x_centers = create_shared_buffer_or_die(device, (nx + 2) * sizeof(float));
+  visualize_data->mtl_buffer_y_centers = create_shared_buffer_or_die(device, (ny + 2) * sizeof(float));
   float * const x_centers = [visualize_data->mtl_buffer_x_centers contents];
   float * const y_centers = [visualize_data->mtl_buffer_y_centers contents];
   for (size_t i = 0; i < nx + 2; i++) {
@@ -51,7 +51,7 @@ int visualize_data_initialize(
     y_centers[j] = domain->y_coordinate.centers[j];
   }
   // ppm buffer
-  visualize_data->mtl_buffer_image = create_shared_buffer(
+  visualize_data->mtl_buffer_image = create_shared_buffer_or_die(
       device,
       width * height * BYTES_PIXEL * sizeof(uint8_t)
   );
@@ -106,6 +106,10 @@ int visualize(
   [encoder endEncoding];
   [command_buffer commit];
   [command_buffer waitUntilCompleted];
+  if (MTLCommandBufferStatusError == command_buffer.status) {
+    NSLog(@"[Command Buffer Error] %@", command_buffer.error);
+    return 1;
+  }
   process_on_cpu_visualize(visualize_data, index);
   return 0;
 }

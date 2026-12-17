@@ -26,8 +26,8 @@ int decide_time_step_size_data_initialize(
   )) {
     return 1;
   }
-  decide_time_step_size_data->mtl_buffer_dt = create_shared_buffer(device, sizeof(float));
-  decide_time_step_size_data->mtl_buffer_dt_history = create_shared_buffer(
+  decide_time_step_size_data->mtl_buffer_dt = create_shared_buffer_or_die(device, sizeof(float));
+  decide_time_step_size_data->mtl_buffer_dt_history = create_shared_buffer_or_die(
       device,
       batch_size * sizeof(float)
   );

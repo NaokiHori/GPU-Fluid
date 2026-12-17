@@ -27,12 +27,12 @@ int solve_implicit_y_data_initialize(
   id<MTLBuffer> * const uy_upper_diagonals = &solve_implicit_y_data->uy_upper_diagonals;
   id<MTLBuffer> * const temperature_lower_diagonals = &solve_implicit_y_data->temperature_lower_diagonals;
   id<MTLBuffer> * const temperature_upper_diagonals = &solve_implicit_y_data->temperature_upper_diagonals;
-  *ux_lower_diagonals = create_shared_buffer(device, ny * sizeof(float));
-  *ux_upper_diagonals = create_shared_buffer(device, ny * sizeof(float));
-  *uy_lower_diagonals = create_shared_buffer(device, (ny - 1) * sizeof(float));
-  *uy_upper_diagonals = create_shared_buffer(device, (ny - 1) * sizeof(float));
-  *temperature_lower_diagonals = create_shared_buffer(device, ny * sizeof(float));
-  *temperature_upper_diagonals = create_shared_buffer(device, ny * sizeof(float));
+  *ux_lower_diagonals = create_shared_buffer_or_die(device, ny * sizeof(float));
+  *ux_upper_diagonals = create_shared_buffer_or_die(device, ny * sizeof(float));
+  *uy_lower_diagonals = create_shared_buffer_or_die(device, (ny - 1) * sizeof(float));
+  *uy_upper_diagonals = create_shared_buffer_or_die(device, (ny - 1) * sizeof(float));
+  *temperature_lower_diagonals = create_shared_buffer_or_die(device, ny * sizeof(float));
+  *temperature_upper_diagonals = create_shared_buffer_or_die(device, ny * sizeof(float));
   const tridiagonal_t * const center_laplace_operators = &domain->y_coordinate.center_laplace_operators;
   const tridiagonal_t * const face_laplace_operators = &domain->y_coordinate.face_laplace_operators;
   // dirichlet

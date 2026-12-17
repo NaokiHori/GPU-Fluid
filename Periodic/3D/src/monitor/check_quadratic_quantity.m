@@ -44,7 +44,7 @@ int check_quadratic_quantity_data_initialize(
   *num_groups_y = (ny + *threadgroup_height - 1) / *threadgroup_height;
   *num_groups_z = (nz + *threadgroup_depth - 1) / *threadgroup_depth;
   check_quadratic_quantity_data->max_num_threadgroups = *num_groups_x * *num_groups_y * *num_groups_z;
-  check_quadratic_quantity_data->mtl_buffer_quadratic_quantities = create_shared_buffer(
+  check_quadratic_quantity_data->mtl_buffer_quadratic_quantities = create_shared_buffer_or_die(
       device,
       NQUANTITIES * check_quadratic_quantity_data->max_num_threadgroups * sizeof(float)
   );

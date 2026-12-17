@@ -102,11 +102,11 @@ int flow_field_initialize(
   const size_t nx = domain->x_coordinate.nitems;
   const size_t ny = domain->y_coordinate.nitems;
   const size_t nz = domain->z_coordinate.nitems;
-  flow_field->ux = create_shared_buffer(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
-  flow_field->uy = create_shared_buffer(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
-  flow_field->uz = create_shared_buffer(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
-  flow_field->p = create_shared_buffer(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
-  flow_field->temperature = create_shared_buffer(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
+  flow_field->ux = create_shared_buffer_or_die(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
+  flow_field->uy = create_shared_buffer_or_die(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
+  flow_field->uz = create_shared_buffer_or_die(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
+  flow_field->p = create_shared_buffer_or_die(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
+  flow_field->temperature = create_shared_buffer_or_die(device, (nx + 2) * (ny + 2) * (nz + 2) * sizeof(float));
   if (0 != init_ux(domain, flow_field->ux)) {
     return 1;
   }

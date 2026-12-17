@@ -25,8 +25,8 @@ int solve_poisson_x_data_initialize(
   const size_t nx = domain->x_coordinate.nitems;
   const size_t ny = domain->y_coordinate.nitems;
   double ** const eigenvalues = &solve_poisson_x_data->eigenvalues;
-  id<MTLBuffer> forward_operator = create_shared_buffer(device, nx * nx * sizeof(float));
-  id<MTLBuffer> backward_operator = create_shared_buffer(device, nx * nx * sizeof(float));
+  id<MTLBuffer> forward_operator = create_shared_buffer_or_die(device, nx * nx * sizeof(float));
+  id<MTLBuffer> backward_operator = create_shared_buffer_or_die(device, nx * nx * sizeof(float));
   *eigenvalues = memory_alloc(nx, sizeof(double));
   // apply symmetrization and pass main/sub diagonal components to the eigendecomposition engine
   const coordinate_t * const x_coordinate = &domain->x_coordinate;

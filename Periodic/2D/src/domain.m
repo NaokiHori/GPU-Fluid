@@ -20,9 +20,9 @@ static int allocate_tridiagonal(
   id<MTLBuffer> * const mtl_buffer_lower_diagonals = &tridiagonal->mtl_buffer_lower_diagonals;
   id<MTLBuffer> * const mtl_buffer_main_diagonals = &tridiagonal->mtl_buffer_main_diagonals;
   id<MTLBuffer> * const mtl_buffer_upper_diagonals = &tridiagonal->mtl_buffer_upper_diagonals;
-  *mtl_buffer_lower_diagonals = create_shared_buffer(device, nitems * sizeof(float));
-  *mtl_buffer_main_diagonals = create_shared_buffer(device, nitems * sizeof(float));
-  *mtl_buffer_upper_diagonals = create_shared_buffer(device, nitems * sizeof(float));
+  *mtl_buffer_lower_diagonals = create_shared_buffer_or_die(device, nitems * sizeof(float));
+  *mtl_buffer_main_diagonals = create_shared_buffer_or_die(device, nitems * sizeof(float));
+  *mtl_buffer_upper_diagonals = create_shared_buffer_or_die(device, nitems * sizeof(float));
   return 0;
 }
 
@@ -112,8 +112,8 @@ static int build_coordinate_y(
   (*center_scale_factors)[nitems + 1] = nan("");
   id<MTLBuffer> * const mtl_buffer_center_scale_factors = &coordinate->mtl_buffer_center_scale_factors;
   id<MTLBuffer> * const mtl_buffer_face_scale_factors = &coordinate->mtl_buffer_face_scale_factors;
-  *mtl_buffer_center_scale_factors = create_shared_buffer(device, (nitems + 2) * sizeof(float));
-  *mtl_buffer_face_scale_factors = create_shared_buffer(device, (nitems + 2) * sizeof(float));
+  *mtl_buffer_center_scale_factors = create_shared_buffer_or_die(device, (nitems + 2) * sizeof(float));
+  *mtl_buffer_face_scale_factors = create_shared_buffer_or_die(device, (nitems + 2) * sizeof(float));
   float * const ptr_center_scale_factors = [*mtl_buffer_center_scale_factors contents];
   float * const ptr_face_scale_factors = [*mtl_buffer_face_scale_factors contents];
   for (size_t i = 0; i < nitems + 2; i++) {
@@ -153,7 +153,7 @@ static int build_coordinate_y(
       ptr_upper_diagonals[i] = upper_diagonals[i];
     }
     id<MTLBuffer> * const mtl_buffer_metrics = &coordinate->mtl_buffer_face_metrics;
-    *mtl_buffer_metrics = create_shared_buffer(device, (nitems + 2) * sizeof(metric_t));
+    *mtl_buffer_metrics = create_shared_buffer_or_die(device, (nitems + 2) * sizeof(metric_t));
     metric_t * const ptr_mtl_buffer_metrics = [*mtl_buffer_metrics contents];
     for (size_t i = 0; i < nitems + 2; i++) {
       metric_t * const metric = ptr_mtl_buffer_metrics + i;
@@ -193,7 +193,7 @@ static int build_coordinate_y(
       ptr_upper_diagonals[i] = upper_diagonals[i];
     }
     id<MTLBuffer> * const mtl_buffer_metrics = &coordinate->mtl_buffer_center_metrics;
-    *mtl_buffer_metrics = create_shared_buffer(device, (nitems + 2) * sizeof(metric_t));
+    *mtl_buffer_metrics = create_shared_buffer_or_die(device, (nitems + 2) * sizeof(metric_t));
     metric_t * const ptr_mtl_buffer_metrics = [*mtl_buffer_metrics contents];
     for (size_t i = 0; i < nitems + 2; i++) {
       metric_t * const metric = ptr_mtl_buffer_metrics + i;

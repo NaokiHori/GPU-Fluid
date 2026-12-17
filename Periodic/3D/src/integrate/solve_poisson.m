@@ -15,7 +15,7 @@ int solve_poisson_data_initialize(
   const size_t nxh = nx / 2 + 1;
   MPSGraph ** const graph = &solve_poisson_data->graph;
   *graph = [MPSGraph new];
-  solve_poisson_data->auxiliary = create_shared_buffer(
+  solve_poisson_data->auxiliary = create_shared_buffer_or_die(
       device,
       nxh * ny * nz * sizeof(float complex)
   );
@@ -44,7 +44,7 @@ int solve_poisson_data_initialize(
   }
   // pre-compute quantities used by the kernel tridiagonal solver
   id<MTLBuffer> * const inverse_values = &solve_poisson_data->inverse_values;
-  *inverse_values = create_shared_buffer(
+  *inverse_values = create_shared_buffer_or_die(
       device,
       nxh * ny * nz * sizeof(float)
   );

@@ -128,6 +128,10 @@ int integrate(
   }
   [command_buffer commit];
   [command_buffer waitUntilCompleted];
+  if (MTLCommandBufferStatusError == command_buffer.status) {
+    NSLog(@"[Command Buffer Error] %@", command_buffer.error);
+    return 1;
+  }
   update_time(&integrate_data->decide_time_step_size_data, batch_size, step, time);
   return 0;
 }

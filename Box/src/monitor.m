@@ -36,6 +36,10 @@ static int process_on_gpu(
   [encoder endEncoding];
   [command_buffer commit];
   [command_buffer waitUntilCompleted];
+  if (MTLCommandBufferStatusError == command_buffer.status) {
+    NSLog(@"[Command Buffer Error] %@", command_buffer.error);
+    return 1;
+  }
   return 0;
 }
 

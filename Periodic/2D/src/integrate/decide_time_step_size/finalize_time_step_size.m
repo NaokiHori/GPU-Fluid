@@ -10,7 +10,7 @@ int finalize_time_step_size_data_initialize(
     finalize_time_step_size_data_t * const finalize_time_step_size_data
 ) {
   const NSUInteger max_num_threadgroups = num_groups_x * num_groups_y;
-  *mtl_buffer_convective_rate_maxs = create_shared_buffer(
+  *mtl_buffer_convective_rate_maxs = create_shared_buffer_or_die(
       device,
       max_num_threadgroups * sizeof(float)
   );

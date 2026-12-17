@@ -43,11 +43,11 @@ int check_divergence_data_initialize(
   *num_groups_y = (ny + *threadgroup_height - 1) / *threadgroup_height;
   *num_groups_z = (nz + *threadgroup_depth - 1) / *threadgroup_depth;
   check_divergence_data->max_num_threadgroups = *num_groups_x * *num_groups_y * *num_groups_z;
-  check_divergence_data->mtl_buffer_divergence_sums = create_shared_buffer(
+  check_divergence_data->mtl_buffer_divergence_sums = create_shared_buffer_or_die(
       device,
       check_divergence_data->max_num_threadgroups * sizeof(float)
   );
-  check_divergence_data->mtl_buffer_divergence_maxs = create_shared_buffer(
+  check_divergence_data->mtl_buffer_divergence_maxs = create_shared_buffer_or_die(
       device,
       check_divergence_data->max_num_threadgroups * sizeof(float)
   );

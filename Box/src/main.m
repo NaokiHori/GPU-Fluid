@@ -25,7 +25,15 @@ int main(
   const size_t max_batch_size = 32;
   // setup gpu
   id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+  if (nil == device) {
+    NSLog(@"[Device Error] no Metal device is available");
+    return 1;
+  }
   id<MTLCommandQueue> queue = [device newCommandQueue];
+  if (nil == queue) {
+    NSLog(@"[Device Error] failed to create a command queue");
+    return 1;
+  }
   // construct field and solver
   domain_t domain = {0};
   if (0 != domain_initialize(device, &domain)) {

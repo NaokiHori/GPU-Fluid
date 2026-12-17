@@ -26,8 +26,8 @@ int solve_tridiagonal_system_data_initialize(
   }
   id<MTLBuffer> * const mtl_buffer_lower_diagonals = &solve_tridiagonal_system_data->mtl_buffer_lower_diagonals;
   id<MTLBuffer> * const mtl_buffer_upper_diagonals = &solve_tridiagonal_system_data->mtl_buffer_upper_diagonals;
-  *mtl_buffer_lower_diagonals = create_shared_buffer(device, nz * sizeof(float));
-  *mtl_buffer_upper_diagonals = create_shared_buffer(device, nz * sizeof(float));
+  *mtl_buffer_lower_diagonals = create_shared_buffer_or_die(device, nz * sizeof(float));
+  *mtl_buffer_upper_diagonals = create_shared_buffer_or_die(device, nz * sizeof(float));
   float * const ptr_mtl_buffer_lower_diagonals = [*mtl_buffer_lower_diagonals contents];
   float * const ptr_mtl_buffer_upper_diagonals = [*mtl_buffer_upper_diagonals contents];
   double ** const lower_diagonals = &solve_tridiagonal_system_data->lower_diagonals;

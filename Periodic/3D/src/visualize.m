@@ -54,15 +54,15 @@ int visualize_data_initialize(
   // - right
   // - forward
   // - up
-  visualize_data->mtl_buffer_camera = create_shared_buffer(device, 12 * sizeof(float));
+  visualize_data->mtl_buffer_camera = create_shared_buffer_or_die(device, 12 * sizeof(float));
   // cell-center coordinates in z, including the wall nodes
-  visualize_data->mtl_buffer_z_centers = create_shared_buffer(device, (nz + 2) * sizeof(float));
+  visualize_data->mtl_buffer_z_centers = create_shared_buffer_or_die(device, (nz + 2) * sizeof(float));
   float * const z_centers = [visualize_data->mtl_buffer_z_centers contents];
   for (size_t k = 0; k < nz + 2; k++) {
     z_centers[k] = domain->z_coordinate.centers[k];
   }
   // ppm buffer
-  visualize_data->mtl_buffer_image = create_shared_buffer(
+  visualize_data->mtl_buffer_image = create_shared_buffer_or_die(
       device,
       width * height * BYTES_PIXEL * sizeof(uint8_t)
   );
@@ -159,6 +159,10 @@ int visualize(
   [encoder endEncoding];
   [command_buffer commit];
   [command_buffer waitUntilCompleted];
+  if (MTLCommandBufferStatusError == command_buffer.status) {
+    NSLog(@"[Command Buffer Error] %@", command_buffer.error);
+    return 1;
+  }
   return process_on_cpu_visualize(visualize_data, index);
 }
 

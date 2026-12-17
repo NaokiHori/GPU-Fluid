@@ -22,84 +22,84 @@ typedef struct {
 int main(
     void
 ) {
-  @autoreleasepool {
-    const size_t max_batch_size = 32;
-    // setup gpu
-    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
-    id<MTLCommandQueue> queue = [device newCommandQueue];
-    // construct field and solver
-    domain_t domain = {0};
-    if (0 != domain_initialize(device, &domain)) {
-      return 1;
-    }
-    flow_field_t flow_field = {0};
-    if (0 != flow_field_initialize(device, &domain, &flow_field)) {
-      return 1;
-    }
-    flow_solver_t flow_solver = {0};
-    if (0 != flow_solver_initialize(device, &domain, &flow_solver)) {
-      return 1;
-    }
-    visualize_data_t visualize_data = {0};
-    if (0 != visualize_data_initialize(
-        device,
+  const size_t max_batch_size = 32;
+  // setup gpu
+  id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+  id<MTLCommandQueue> queue = [device newCommandQueue];
+  // construct field and solver
+  domain_t domain = {0};
+  if (0 != domain_initialize(device, &domain)) {
+    return 1;
+  }
+  flow_field_t flow_field = {0};
+  if (0 != flow_field_initialize(device, &domain, &flow_field)) {
+    return 1;
+  }
+  flow_solver_t flow_solver = {0};
+  if (0 != flow_solver_initialize(device, &domain, &flow_solver)) {
+    return 1;
+  }
+  visualize_data_t visualize_data = {0};
+  if (0 != visualize_data_initialize(
+      device,
+      &domain,
+      1920, // image width
+      1080, // image height
+      &visualize_data
+  )) {
+    return 1;
+  }
+  // prepare shared buffer and peripheral stuffs
+  integrate_data_t integrate_data = {0};
+  if (0 != integrate_data_initialize(
+      device,
+      &domain,
+      flow_solver.scalar_potential,
+      max_batch_size,
+      &integrate_data
+  )) {
+    return 1;
+  }
+  impose_boundary_condition_data_t impose_boundary_condition_data = {0};
+  if (0 != impose_boundary_condition_data_initialize(
+      device,
+      &domain,
+      &impose_boundary_condition_data
+  )) {
+    return 1;
+  }
+  monitor_data_t monitor_data = {0};
+  if (0 != monitor_data_initialize(
+      device,
+      &domain,
+      &monitor_data
+  )) {
+    return 1;
+  }
+  // impose boundary condition on the initial field
+  {
+    MPSCommandBuffer * const command_buffer = [queue commandBuffer];
+    id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
+    impose_boundary_condition(
         &domain,
-        1920, // image width
-        1080, // image height
-        &visualize_data
-    )) {
-      return 1;
-    }
-    // prepare shared buffer and peripheral stuffs
-    integrate_data_t integrate_data = {0};
-    if (0 != integrate_data_initialize(
-        device,
-        &domain,
-        flow_solver.scalar_potential,
-        max_batch_size,
-        &integrate_data
-    )) {
-      return 1;
-    }
-    impose_boundary_condition_data_t impose_boundary_condition_data = {0};
-    if (0 != impose_boundary_condition_data_initialize(
-        device,
-        &domain,
-        &impose_boundary_condition_data
-    )) {
-      return 1;
-    }
-    monitor_data_t monitor_data = {0};
-    if (0 != monitor_data_initialize(
-        device,
-        &domain,
-        &monitor_data
-    )) {
-      return 1;
-    }
-    // impose boundary condition on the initial field
-    {
-      MPSCommandBuffer * const command_buffer = [queue commandBuffer];
-      id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
-      impose_boundary_condition(
-          &domain,
-          &impose_boundary_condition_data,
-          encoder,
-          &flow_field
-      );
-      [encoder endEncoding];
-      [command_buffer commit];
-    }
-    // integration
-    const double time_max = 1.e+2;
-    const float diffusivity = 1e-3f;
-    const schedule_t rate = {
-      .monitor = 100,
-      .save = 10000,
-      .visualize = 100,
-    };
-    schedule_t next = rate;
-    for (double time = 0.; time < time_max; ) {
+        &impose_boundary_condition_data,
+        encoder,
+        &flow_field
+    );
+    [encoder endEncoding];
+    [command_buffer commit];
+  }
+  // integration
+  const double time_max = 1.e+2;
+  const float diffusivity = 1e-3f;
+  const schedule_t rate = {
+    .monitor = 100,
+    .save = 10000,
+    .visualize = 100,
+  };
+  schedule_t next = rate;
+  for (double time = 0.; time < time_max; ) {
+    @autoreleasepool {
       static size_t step = 0;
       integrate(
           max_batch_size,
@@ -128,6 +128,7 @@ int main(
         static size_t file_index = 0;
         visualize(queue, &domain, &visualize_data, file_index, &flow_field);
         file_index += 1;
+        next.visualize += rate.visualize;
       }
     }
   }

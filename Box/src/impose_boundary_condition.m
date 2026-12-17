@@ -15,6 +15,7 @@ int impose_boundary_condition_data_initialize(
         @"NX": @(nx),
         @"NY": @(ny),
       },
+      MTLSizeMake(128, 1, 1),
       &impose_boundary_condition_data->compute_pipeline_x
   )) {
     return 1;
@@ -27,6 +28,7 @@ int impose_boundary_condition_data_initialize(
         @"NX": @(nx),
         @"NY": @(ny),
       },
+      MTLSizeMake(128, 1, 1),
       &impose_boundary_condition_data->compute_pipeline_y
   )) {
     return 1;
@@ -47,10 +49,7 @@ static int impose_boundary_condition_x(
   [encoder setBuffer:flow_field->temperature offset:0 atIndex:2];
   //
   MTLSize grid_size = MTLSizeMake(ny, 1, 1);
-  NSUInteger max_threads = [compute_pipeline->pipeline_state maxTotalThreadsPerThreadgroup];
-  NSUInteger thread_group_size_value = MIN(ny, max_threads);
-  MTLSize thread_group_size = MTLSizeMake(thread_group_size_value, 1, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:compute_pipeline->threadgroup_size];
   return 0;
 }
 
@@ -67,10 +66,7 @@ static int impose_boundary_condition_y(
   [encoder setBuffer:flow_field->temperature offset:0 atIndex:2];
   //
   MTLSize grid_size = MTLSizeMake(nx, 1, 1);
-  NSUInteger max_threads = [compute_pipeline->pipeline_state maxTotalThreadsPerThreadgroup];
-  NSUInteger thread_group_size_value = MIN(nx, max_threads);
-  MTLSize thread_group_size = MTLSizeMake(thread_group_size_value, 1, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:compute_pipeline->threadgroup_size];
   return 0;
 }
 

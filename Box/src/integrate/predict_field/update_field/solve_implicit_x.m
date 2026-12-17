@@ -16,6 +16,7 @@ int solve_implicit_x_data_initialize(
         @"NX": @(nx),
         @"NY": @(ny),
       },
+      MTLSizeMake(128, 1, 1),
       &solve_implicit_x_data->compute_pipeline
   )) {
     return 1;
@@ -82,9 +83,6 @@ int solve_implicit_x(
   [encoder setBuffer:flow_solver->scalar_potential offset:0 atIndex:11]; // NOTE: used as a scratchpad
   //
   MTLSize grid_size = MTLSizeMake(ny, 1, 1);
-  NSUInteger max_threads = [solve_implicit_x_data->compute_pipeline.pipeline_state maxTotalThreadsPerThreadgroup];
-  NSUInteger thread_group_size_value = MIN(ny, max_threads);
-  MTLSize thread_group_size = MTLSizeMake(thread_group_size_value, 1, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:solve_implicit_x_data->compute_pipeline.threadgroup_size];
   return 0;
 }

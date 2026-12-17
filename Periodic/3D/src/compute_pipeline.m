@@ -1,10 +1,43 @@
 #include "compute_pipeline.h"
 
+// check whether the requested threadgroup size can be used with the pipeline
+static int validate_threadgroup_size(
+    const char * const function_name,
+    id<MTLComputePipelineState> pipeline_state,
+    const MTLSize threadgroup_size
+) {
+  const NSUInteger total = threadgroup_size.width * threadgroup_size.height * threadgroup_size.depth;
+  const NSUInteger max_total = pipeline_state.maxTotalThreadsPerThreadgroup;
+  const NSUInteger simd_width = pipeline_state.threadExecutionWidth;
+  if (0 == total || max_total < total) {
+    NSLog(
+        @"[Threadgroup Error] %s: requested (%lu, %lu, %lu) is invalid (total %lu, limit %lu)",
+        function_name,
+        (unsigned long)threadgroup_size.width,
+        (unsigned long)threadgroup_size.height,
+        (unsigned long)threadgroup_size.depth,
+        (unsigned long)total,
+        (unsigned long)max_total
+    );
+    return 1;
+  }
+  if (0 != total % simd_width) {
+    NSLog(
+        @"[Threadgroup Warning] %s: total %lu is not a multiple of the SIMD width %lu",
+        function_name,
+        (unsigned long)total,
+        (unsigned long)simd_width
+    );
+  }
+  return 0;
+}
+
 int compute_pipeline_initialize(
     id<MTLDevice> device,
     const char * const shader_path,
     const char * const function_name,
     NSDictionary<NSString *, id> * const macros,
+    const MTLSize threadgroup_size,
     compute_pipeline_t * const compute_pipeline
 ) {
   NSCAssert(macros != nil, @"Macros dictionary must not be nil.");
@@ -35,6 +68,14 @@ int compute_pipeline_initialize(
     NSLog(@"[Pipeline Error] %@", [error localizedDescription]);
     return 1;
   }
+  if (0 != validate_threadgroup_size(
+      function_name,
+      compute_pipeline->pipeline_state,
+      threadgroup_size
+  )) {
+    return 1;
+  }
+  compute_pipeline->threadgroup_size = threadgroup_size;
   return 0;
 }
 

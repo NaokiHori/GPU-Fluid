@@ -9,7 +9,6 @@
 
 typedef struct {
   compute_pipeline_t compute_pipeline;
-  NSUInteger threadgroup_size;
 } finalize_time_step_size_data_t;
 
 extern int finalize_time_step_size_data_initialize(

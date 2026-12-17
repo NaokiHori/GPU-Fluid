@@ -19,6 +19,7 @@ int solve_tridiagonal_system_data_initialize(
         @"NY": @(ny),
         @"NZ": @(nz),
       },
+      MTLSizeMake(16, 16, 1),
       &solve_tridiagonal_system_data->compute_pipeline
   )) {
     return 1;
@@ -71,8 +72,7 @@ int solve_tridiagonal_system(
   [encoder setBuffer:mtl_buffer_values offset:0 atIndex:3];
   //
   MTLSize grid_size = MTLSizeMake(nxh, ny, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:solve_tridiagonal_system_data->compute_pipeline.threadgroup_size];
   [encoder endEncoding];
   return 0;
 }

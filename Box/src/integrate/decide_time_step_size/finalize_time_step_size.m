@@ -25,6 +25,7 @@ int finalize_time_step_size_data_initialize(
         @"THREADGROUP_SIZE": @(finalize_threadgroup_size),
         @"NUM_GROUPS": @(max_num_threadgroups),
       },
+      MTLSizeMake(finalize_threadgroup_size, 1, 1),
       &finalize_time_step_size_data->compute_pipeline
   )) {
     return 1;
@@ -49,7 +50,7 @@ int finalize_time_step_size(
   [encoder setBuffer:mtl_buffer_convective_rate_maxs offset:0 atIndex:3];
   [encoder setBuffer:mtl_buffer_dt offset:0 atIndex:4];
   [encoder setBuffer:mtl_buffer_dt_history offset:0 atIndex:5];
-  [encoder dispatchThreadgroups:MTLSizeMake(1, 1, 1) threadsPerThreadgroup:MTLSizeMake(256, 1, 1)];
+  [encoder dispatchThreadgroups:MTLSizeMake(1, 1, 1) threadsPerThreadgroup:finalize_time_step_size_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

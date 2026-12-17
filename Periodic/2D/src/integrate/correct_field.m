@@ -22,6 +22,7 @@ int correct_field_data_initialize(
         @"OFFSET_OF_METRIC_T_MAIN_DIAGONAL": @(offsetof(metric_t, main_diagonal)),
         @"OFFSET_OF_METRIC_T_UPPER_DIAGONAL": @(offsetof(metric_t, upper_diagonal)),
       },
+      MTLSizeMake(16, 16, 1),
       &correct_field_data->compute_pipeline
   )) {
     return 1;
@@ -51,8 +52,7 @@ int correct_field(
   [encoder setBuffer:flow_field->p offset:0 atIndex:8];
   //
   MTLSize grid_size = MTLSizeMake(domain->x_coordinate.nitems + 2, domain->y_coordinate.nitems + 2, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:correct_field_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

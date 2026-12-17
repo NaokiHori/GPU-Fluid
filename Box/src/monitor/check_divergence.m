@@ -21,6 +21,7 @@ int check_divergence_data_initialize(
         @"THREADGROUP_WIDTH": @(*threadgroup_width),
         @"THREADGROUP_HEIGHT": @(*threadgroup_height),
       },
+      MTLSizeMake(*threadgroup_width, *threadgroup_height, 1),
       &check_divergence_data->compute_pipeline
   )) {
     return 1;
@@ -56,17 +57,12 @@ int process_on_gpu_check_divergence(
   [encoder setBuffer:flow_field->uy offset:0 atIndex:3];
   [encoder setBuffer:check_divergence_data->mtl_buffer_divergence_sums offset:0 atIndex:4];
   [encoder setBuffer:check_divergence_data->mtl_buffer_divergence_maxs offset:0 atIndex:5];
-  MTLSize thread_group_size = MTLSizeMake(
-      check_divergence_data->threadgroup_width,
-      check_divergence_data->threadgroup_height,
-      1
-  );
   MTLSize groupsSize = MTLSizeMake(
       check_divergence_data->num_groups_x,
       check_divergence_data->num_groups_y,
       1
   );
-  [encoder dispatchThreadgroups:groupsSize threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreadgroups:groupsSize threadsPerThreadgroup:check_divergence_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

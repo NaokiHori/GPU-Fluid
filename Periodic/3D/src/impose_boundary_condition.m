@@ -17,6 +17,7 @@ int impose_boundary_condition_data_initialize(
         @"NY": @(ny),
         @"NZ": @(nz),
       },
+      MTLSizeMake(1, 16, 16),
       &impose_boundary_condition_data->compute_pipeline_x
   )) {
     return 1;
@@ -30,6 +31,7 @@ int impose_boundary_condition_data_initialize(
         @"NY": @(ny),
         @"NZ": @(nz),
       },
+      MTLSizeMake(16, 1, 16),
       &impose_boundary_condition_data->compute_pipeline_y
   )) {
     return 1;
@@ -43,6 +45,7 @@ int impose_boundary_condition_data_initialize(
         @"NY": @(ny),
         @"NZ": @(nz),
       },
+      MTLSizeMake(16, 16, 1),
       &impose_boundary_condition_data->compute_pipeline_z
   )) {
     return 1;
@@ -66,8 +69,7 @@ static int impose_boundary_condition_x(
   [encoder setBuffer:flow_field->p offset:0 atIndex:4];
   //
   MTLSize grid_size = MTLSizeMake(1, ny + 2, nz + 2);
-  MTLSize thread_group_size = MTLSizeMake(1, 16, 16);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:compute_pipeline->threadgroup_size];
   return 0;
 }
 
@@ -87,8 +89,7 @@ static int impose_boundary_condition_y(
   [encoder setBuffer:flow_field->p offset:0 atIndex:4];
   //
   MTLSize grid_size = MTLSizeMake(nx + 2, 1, nz + 2);
-  MTLSize thread_group_size = MTLSizeMake(16, 1, 16);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:compute_pipeline->threadgroup_size];
   return 0;
 }
 
@@ -108,8 +109,7 @@ static int impose_boundary_condition_z(
   [encoder setBuffer:flow_field->p offset:0 atIndex:4];
   //
   MTLSize grid_size = MTLSizeMake(nx + 2, ny + 2, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:compute_pipeline->threadgroup_size];
   return 0;
 }
 

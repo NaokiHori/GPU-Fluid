@@ -30,6 +30,7 @@ int integrate_field_data_initialize(
         @"OFFSET_OF_METRIC_T_MAIN_DIAGONAL": @(offsetof(metric_t, main_diagonal)),
         @"OFFSET_OF_METRIC_T_UPPER_DIAGONAL": @(offsetof(metric_t, upper_diagonal)),
       },
+      MTLSizeMake(16, 16, 1),
       &integrate_field_data->compute_pipeline
   )) {
     return 1;
@@ -67,8 +68,7 @@ int integrate_field(
   [encoder setBuffer:flow_solver->dtemperature_explicit_previous offset:0 atIndex:16];
   //
   MTLSize grid_size = MTLSizeMake(domain->x_coordinate.nitems + 2, domain->y_coordinate.nitems + 2, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:integrate_field_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

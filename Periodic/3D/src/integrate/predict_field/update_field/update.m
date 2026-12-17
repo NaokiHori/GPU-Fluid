@@ -17,6 +17,7 @@ int update_data_initialize(
         @"NY": @(ny),
         @"NZ": @(nz),
       },
+      MTLSizeMake(8, 8, 4),
       &update_data->compute_pipeline
   )) {
     return 1;
@@ -46,8 +47,7 @@ int update(
       domain->y_coordinate.nitems,
       domain->z_coordinate.nitems
   );
-  MTLSize thread_group_size = MTLSizeMake(8, 8, 4);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:update_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

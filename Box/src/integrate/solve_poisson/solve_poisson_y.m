@@ -17,6 +17,7 @@ int solve_poisson_y_data_initialize(
         @"NX": @(nx),
         @"NY": @(ny),
       },
+      MTLSizeMake(128, 1, 1),
       &solve_poisson_y_data->compute_pipeline
   )) {
     return 1;
@@ -67,10 +68,7 @@ int solve_poisson_y(
   [encoder setBuffer:mtl_buffer_values offset:0 atIndex:3];
   //
   MTLSize grid_size = MTLSizeMake(nx, 1, 1);
-  NSUInteger max_threads = [solve_poisson_y_data->compute_pipeline.pipeline_state maxTotalThreadsPerThreadgroup];
-  NSUInteger thread_group_size_value = MIN(nx, max_threads);
-  MTLSize thread_group_size = MTLSizeMake(thread_group_size_value, 1, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:solve_poisson_y_data->compute_pipeline.threadgroup_size];
   [encoder endEncoding];
   return 0;
 }

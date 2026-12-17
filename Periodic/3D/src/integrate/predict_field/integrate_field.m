@@ -36,6 +36,7 @@ int integrate_field_data_initialize(
         @"OFFSET_OF_METRIC_T_MAIN_DIAGONAL": @(offsetof(metric_t, main_diagonal)),
         @"OFFSET_OF_METRIC_T_UPPER_DIAGONAL": @(offsetof(metric_t, upper_diagonal)),
       },
+      MTLSizeMake(8, 8, 4),
       &integrate_field_data->compute_pipeline
   )) {
     return 1;
@@ -78,8 +79,7 @@ int integrate_field(
       domain->y_coordinate.nitems,
       domain->z_coordinate.nitems
   );
-  MTLSize thread_group_size = MTLSizeMake(8, 8, 4);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:integrate_field_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

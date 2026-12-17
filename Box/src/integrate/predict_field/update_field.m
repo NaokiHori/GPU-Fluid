@@ -30,6 +30,7 @@ int update_field_data_initialize(
         @"NX": @(nx),
         @"NY": @(ny),
       },
+      MTLSizeMake(16, 16, 1),
       &update_field_data->compute_pipeline_update
   )) {
     return 1;
@@ -53,8 +54,7 @@ static int update(
   [encoder setBuffer:flow_field->temperature offset:0 atIndex:5];
   //
   MTLSize grid_size = MTLSizeMake(domain->x_coordinate.nitems + 2, domain->y_coordinate.nitems + 2, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:update_field_data->compute_pipeline_update.threadgroup_size];
   return 0;
 }
 

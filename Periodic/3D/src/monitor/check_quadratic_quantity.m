@@ -32,6 +32,7 @@ int check_quadratic_quantity_data_initialize(
         @"THREADGROUP_DEPTH": @(*threadgroup_depth),
         @"NQUANTITIES": @(NQUANTITIES),
       },
+      MTLSizeMake(*threadgroup_width, *threadgroup_height, *threadgroup_depth),
       &check_quadratic_quantity_data->compute_pipeline
   )) {
     return 1;
@@ -64,17 +65,12 @@ int process_on_gpu_check_quadratic_quantity(
   [encoder setBuffer:flow_field->uz offset:0 atIndex:4];
   [encoder setBuffer:flow_field->temperature offset:0 atIndex:5];
   [encoder setBuffer:check_quadratic_quantity_data->mtl_buffer_quadratic_quantities offset:0 atIndex:6];
-  MTLSize thread_group_size = MTLSizeMake(
-      check_quadratic_quantity_data->threadgroup_width,
-      check_quadratic_quantity_data->threadgroup_height,
-      check_quadratic_quantity_data->threadgroup_depth
-  );
   MTLSize groupsSize = MTLSizeMake(
       check_quadratic_quantity_data->num_groups_x,
       check_quadratic_quantity_data->num_groups_y,
       check_quadratic_quantity_data->num_groups_z
   );
-  [encoder dispatchThreadgroups:groupsSize threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreadgroups:groupsSize threadsPerThreadgroup:check_quadratic_quantity_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

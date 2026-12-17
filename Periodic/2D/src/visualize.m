@@ -35,6 +35,7 @@ int visualize_data_initialize(
         @"WIDTH": @(width),
         @"HEIGHT": @(height),
       },
+      MTLSizeMake(16, 16, 1),
       &visualize_data->compute_pipeline
   )) {
     return 1;
@@ -68,8 +69,7 @@ static int process_on_gpu_visualize(
   [encoder setBuffer:flow_field->temperature offset:0 atIndex:2];
   [encoder setBuffer:visualize_data->mtl_buffer_image offset:0 atIndex:3];
   MTLSize grid_size = MTLSizeMake(visualize_data->width, visualize_data->height, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:visualize_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

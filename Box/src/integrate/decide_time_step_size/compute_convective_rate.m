@@ -21,6 +21,7 @@ int compute_convective_rate_data_initialize(
         @"THREADGROUP_WIDTH": @(*threadgroup_width),
         @"THREADGROUP_HEIGHT": @(*threadgroup_height),
       },
+      MTLSizeMake(*threadgroup_width, *threadgroup_height, 1),
       &compute_convective_rate_data->compute_pipeline
   )) {
     return 1;
@@ -45,17 +46,12 @@ int compute_convective_rate(
   [encoder setBuffer:flow_field->ux offset:0 atIndex:2];
   [encoder setBuffer:flow_field->uy offset:0 atIndex:3];
   [encoder setBuffer:mtl_buffer_convective_rate_maxs offset:0 atIndex:4];
-  MTLSize thread_group_size = MTLSizeMake(
-      compute_convective_rate_data->threadgroup_width,
-      compute_convective_rate_data->threadgroup_height,
-      1
-  );
   MTLSize groupsSize = MTLSizeMake(
       compute_convective_rate_data->num_groups_x,
       compute_convective_rate_data->num_groups_y,
       1
   );
-  [encoder dispatchThreadgroups:groupsSize threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreadgroups:groupsSize threadsPerThreadgroup:compute_convective_rate_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

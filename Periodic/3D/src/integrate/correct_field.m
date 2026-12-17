@@ -26,6 +26,7 @@ int correct_field_data_initialize(
         @"OFFSET_OF_METRIC_T_MAIN_DIAGONAL": @(offsetof(metric_t, main_diagonal)),
         @"OFFSET_OF_METRIC_T_UPPER_DIAGONAL": @(offsetof(metric_t, upper_diagonal)),
       },
+      MTLSizeMake(32, 8, 1),
       &correct_field_data->compute_pipeline
   )) {
     return 1;
@@ -43,7 +44,9 @@ int correct_field(
     flow_field_t * const flow_field,
     flow_solver_t * const flow_solver
 ) {
-  [encoder setComputePipelineState:correct_field_data->compute_pipeline.pipeline_state];
+  const compute_pipeline_t * const compute_pipeline =
+    &correct_field_data->compute_pipeline;
+  [encoder setComputePipelineState:compute_pipeline->pipeline_state];
   [encoder setBytes:&runge_kutta_coefficient->implicit length:sizeof(float) atIndex:0];
   [encoder setBytes:&diffusivity length:sizeof(float) atIndex:1];
   [encoder setBuffer:mtl_buffer_dt offset:0 atIndex:2];
@@ -54,14 +57,16 @@ int correct_field(
   [encoder setBuffer:flow_field->uy offset:0 atIndex:7];
   [encoder setBuffer:flow_field->uz offset:0 atIndex:8];
   [encoder setBuffer:flow_field->p offset:0 atIndex:9];
-  //
   MTLSize grid_size = MTLSizeMake(
       domain->x_coordinate.nitems,
       domain->y_coordinate.nitems,
       domain->z_coordinate.nitems
   );
-  MTLSize thread_group_size = MTLSizeMake(8, 8, 4);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [
+    encoder
+      dispatchThreads:grid_size
+      threadsPerThreadgroup:compute_pipeline->threadgroup_size
+  ];
   return 0;
 }
 

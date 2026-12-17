@@ -18,6 +18,7 @@ int solve_implicit_z_data_initialize(
         @"NY": @(ny),
         @"NZ": @(nz),
       },
+      MTLSizeMake(16, 16, 1),
       &solve_implicit_z_data->compute_pipeline
   )) {
     return 1;
@@ -99,8 +100,7 @@ int solve_implicit_z(
   [encoder setBuffer:flow_solver->scalar_potential offset:0 atIndex:14]; // NOTE: used as a scratchpad
   //
   MTLSize grid_size = MTLSizeMake(nx, ny, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:solve_implicit_z_data->compute_pipeline.threadgroup_size];
   return 0;
 }
 

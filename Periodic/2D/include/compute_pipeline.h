@@ -6,6 +6,8 @@
 
 typedef struct {
   id<MTLComputePipelineState> pipeline_state;
+  // requested at initialization and validated against the limits of the pipeline
+  MTLSize threadgroup_size;
 } compute_pipeline_t;
 
 extern int compute_pipeline_initialize(
@@ -13,6 +15,7 @@ extern int compute_pipeline_initialize(
     const char * const shader_path,
     const char * const function_name,
     const NSDictionary<NSString *, id> * const macros,
+    const MTLSize threadgroup_size,
     compute_pipeline_t * const compute_pipeline
 );
 

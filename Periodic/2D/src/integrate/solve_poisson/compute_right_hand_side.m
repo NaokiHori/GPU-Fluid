@@ -17,6 +17,7 @@ int compute_right_hand_side_initialize(
         @"NY": @(ny),
         @"HX": @(lx / nx),
       },
+      MTLSizeMake(16, 16, 1),
       &compute_right_hand_side_data->compute_pipeline
   )) {
     return 1;
@@ -46,8 +47,7 @@ int compute_right_hand_side(
   [encoder setBuffer:out offset:0 atIndex:5];
   //
   MTLSize grid_size = MTLSizeMake(nx, ny, 1);
-  MTLSize thread_group_size = MTLSizeMake(16, 16, 1);
-  [encoder dispatchThreads:grid_size threadsPerThreadgroup:thread_group_size];
+  [encoder dispatchThreads:grid_size threadsPerThreadgroup:compute_right_hand_side_data->compute_pipeline.threadgroup_size];
   [encoder endEncoding];
   return 0;
 }

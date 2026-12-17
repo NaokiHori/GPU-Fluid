@@ -23,11 +23,11 @@ int finalize_time_step_size_data_initialize(
         @"THREADGROUP_SIZE": @(threadgroup_size),
         @"NUM_GROUPS": @(max_num_threadgroups),
       },
+      MTLSizeMake(threadgroup_size, 1, 1),
       &finalize_time_step_size_data->compute_pipeline
   )) {
     return 1;
   }
-  finalize_time_step_size_data->threadgroup_size = threadgroup_size;
   return 0;
 }
 
@@ -51,7 +51,7 @@ int finalize_time_step_size(
   [
     encoder
       dispatchThreadgroups:MTLSizeMake(1, 1, 1)
-      threadsPerThreadgroup:MTLSizeMake(finalize_time_step_size_data->threadgroup_size, 1, 1)
+      threadsPerThreadgroup:finalize_time_step_size_data->compute_pipeline.threadgroup_size
   ];
   return 0;
 }

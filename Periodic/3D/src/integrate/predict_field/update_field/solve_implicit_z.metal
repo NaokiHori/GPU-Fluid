@@ -2,15 +2,52 @@
 
 using namespace metal;
 
+kernel void factorize_implicit_z(
+    constant const float * const off_diagonal_prefactors [[buffer(0)]],
+    device const float * const dt [[buffer(1)]],
+    // [ux: 0, uy: 1, uz: 2, temperature: 3][NZ], uz only uses the first NZ - 1 items
+    device const float * const lower_diagonals [[buffer(2)]],
+    device const float * const upper_diagonals [[buffer(3)]],
+    device float * const factorized_lower_diagonals [[buffer(4)]],
+    device float * const factorized_upper_diagonals [[buffer(5)]],
+    device float * const factorized_pivots_inv [[buffer(6)]],
+    // [runge_kutta_step][ux: 0, uy: 1, uz: 2, temperature: 3]
+    uint n [[thread_position_in_grid]]
+) {
+  if (N_RUNGE_KUTTA_STEPS * N_FIELDS <= n) {
+    return;
+  }
+  const uint field = n % N_FIELDS;
+  // uz is defined on cell faces, whose wall-normal size is smaller by one
+  const uint nz = 2 == field ? NZ - 1 : NZ;
+  const float off_diagonal_prefactor = off_diagonal_prefactors[n] * *dt;
+  device const float * const field_lower_diagonals = lower_diagonals + field * NZ;
+  device const float * const field_upper_diagonals = upper_diagonals + field * NZ;
+  device float * const lowers = factorized_lower_diagonals + n * NZ;
+  device float * const uppers = factorized_upper_diagonals + n * NZ;
+  device float * const pivots_inv = factorized_pivots_inv + n * NZ;
+  float upper_previous = 0.f;
+  for (uint k = 0; k < nz; k++) {
+    const float lower_diagonal = off_diagonal_prefactor * field_lower_diagonals[k]; // NOTE: to impose BC at k = 0
+    const float upper_diagonal = off_diagonal_prefactor * field_upper_diagonals[k]; // NOTE: to impose BC at k = nz - 1
+    const float main_diagonal = 1.f - lower_diagonal - upper_diagonal;
+    // NOTE: assuming full rank matrix
+    const float pivot_inv = 1.f / (0 == k ? main_diagonal : main_diagonal - lower_diagonal * upper_previous);
+    upper_previous = upper_diagonal * pivot_inv;
+    lowers[k] = lower_diagonal;
+    uppers[k] = upper_previous;
+    pivots_inv[k] = pivot_inv;
+  }
+}
+
 inline void tdma_z(
     const uint32_t nx,
     const uint32_t ny,
     const uint32_t nz,
-    const float off_diagonal_prefactor,
-    device const float * const lower_diagonals,
-    device const float * const upper_diagonals,
+    device const float * const lowers,
+    device const float * const uppers,
+    device const float * const pivots_inv,
     device float * const inout,
-    device float * const scratchpad,
     uint2 id
 ) {
   const uint32_t i = id.x;
@@ -18,100 +55,73 @@ inline void tdma_z(
   if (nx <= i || ny <= j) {
     return;
   }
-#define SCRATCHPAD(k) scratchpad[((k) * ny + (j)) * nx + i]
 #define INOUT(k) inout[((k) * ny + (j)) * nx + i]
-  {
-    const uint k = 0;
-    const float lower_diagonal = off_diagonal_prefactor * lower_diagonals[k]; // NOTE: to impose BC
-    const float upper_diagonal = off_diagonal_prefactor * upper_diagonals[k];
-    const float main_diagonal = 1.f - lower_diagonal - upper_diagonal;
-    const float main_diagonal_inv = 1.f / main_diagonal;
-    SCRATCHPAD(k) = upper_diagonal * main_diagonal_inv;
-    INOUT(k) *= main_diagonal_inv;
-  }
-  for (uint k = 1; k < nz - 1; k++) {
-    const float lower_diagonal = off_diagonal_prefactor * lower_diagonals[k];
-    const float upper_diagonal = off_diagonal_prefactor * upper_diagonals[k];
-    const float main_diagonal = 1.f - lower_diagonal - upper_diagonal;
-    const float denominator_inv = 1.f / (main_diagonal - lower_diagonal * SCRATCHPAD(k - 1));
-    SCRATCHPAD(k) = upper_diagonal * denominator_inv;
-    INOUT(k) = (INOUT(k) - lower_diagonal * INOUT(k - 1)) * denominator_inv;
-  }
-  {
-    const uint k = nz - 1;
-    const float lower_diagonal = off_diagonal_prefactor * lower_diagonals[k];
-    const float upper_diagonal = off_diagonal_prefactor * upper_diagonals[k]; // NOTE: to impose BC
-    const float main_diagonal = 1.f - lower_diagonal - upper_diagonal;
-    const float denominator = main_diagonal - lower_diagonal * SCRATCHPAD(k - 1);
-    // NOTE: assuming full rank matrix
-    INOUT(k) = (INOUT(k) - lower_diagonal * INOUT(k - 1)) / denominator;
+  float value = INOUT(0) * pivots_inv[0];
+  INOUT(0) = value;
+  for (uint k = 1; k < nz; k++) {
+    value = (INOUT(k) - lowers[k] * value) * pivots_inv[k];
+    INOUT(k) = value;
   }
   for (int k = nz - 2; k >= 0; k--) {
-    INOUT(k) -= SCRATCHPAD(k) * INOUT(k + 1);
+    value = INOUT(k) - uppers[k] * value;
+    INOUT(k) = value;
   }
+#undef INOUT
 }
 
 kernel void solve_implicit_z(
-    constant const float &off_diagonal_prefactor [[buffer(0)]],
-    device const float * const dt [[buffer(1)]],
-    device const float * const ux_lower_diagonals [[buffer(2)]],
-    device const float * const ux_upper_diagonals [[buffer(3)]],
-    device const float * const uy_lower_diagonals [[buffer(4)]],
-    device const float * const uy_upper_diagonals [[buffer(5)]],
-    device const float * const uz_lower_diagonals [[buffer(6)]],
-    device const float * const uz_upper_diagonals [[buffer(7)]],
-    device const float * const temperature_lower_diagonals [[buffer(8)]],
-    device const float * const temperature_upper_diagonals [[buffer(9)]],
-    device float * const dux [[buffer(10)]],
-    device float * const duy [[buffer(11)]],
-    device float * const duz [[buffer(12)]],
-    device float * const dtemperature [[buffer(13)]],
-    device float * const scratchpad [[buffer(14)]],
+    constant const uint &runge_kutta_step [[buffer(0)]],
+    device const float * const factorized_lower_diagonals [[buffer(1)]],
+    device const float * const factorized_upper_diagonals [[buffer(2)]],
+    device const float * const factorized_pivots_inv [[buffer(3)]],
+    device float * const dux [[buffer(4)]],
+    device float * const duy [[buffer(5)]],
+    device float * const duz [[buffer(6)]],
+    device float * const dtemperature [[buffer(7)]],
     uint2 id [[thread_position_in_grid]]
 ) {
+  const uint offset_ux = (runge_kutta_step * N_FIELDS + 0) * NZ;
+  const uint offset_uy = (runge_kutta_step * N_FIELDS + 1) * NZ;
+  const uint offset_uz = (runge_kutta_step * N_FIELDS + 2) * NZ;
+  const uint offset_temperature = (runge_kutta_step * N_FIELDS + 3) * NZ;
   tdma_z(
       NX,
       NY,
       NZ,
-      off_diagonal_prefactor * *dt,
-      ux_lower_diagonals,
-      ux_upper_diagonals,
+      factorized_lower_diagonals + offset_ux,
+      factorized_upper_diagonals + offset_ux,
+      factorized_pivots_inv + offset_ux,
       dux,
-      scratchpad,
       id
   );
   tdma_z(
       NX,
       NY,
       NZ,
-      off_diagonal_prefactor * *dt,
-      uy_lower_diagonals,
-      uy_upper_diagonals,
+      factorized_lower_diagonals + offset_uy,
+      factorized_upper_diagonals + offset_uy,
+      factorized_pivots_inv + offset_uy,
       duy,
-      scratchpad,
       id
   );
   tdma_z(
       NX,
       NY,
       NZ - 1,
-      off_diagonal_prefactor * *dt,
-      uz_lower_diagonals,
-      uz_upper_diagonals,
+      factorized_lower_diagonals + offset_uz,
+      factorized_upper_diagonals + offset_uz,
+      factorized_pivots_inv + offset_uz,
       duz,
-      scratchpad,
       id
   );
   tdma_z(
       NX,
       NY,
       NZ,
-      off_diagonal_prefactor * *dt,
-      temperature_lower_diagonals,
-      temperature_upper_diagonals,
+      factorized_lower_diagonals + offset_temperature,
+      factorized_upper_diagonals + offset_temperature,
+      factorized_pivots_inv + offset_temperature,
       dtemperature,
-      scratchpad,
       id
   );
 }
-

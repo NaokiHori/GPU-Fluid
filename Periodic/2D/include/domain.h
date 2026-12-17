@@ -10,7 +10,7 @@
 
 #define NDIMS 2
 
-// TODO: use shared definition between host and device
+// NOTE: definition is duplicated between host and device (sizes and alignments must be identical)
 typedef struct {
   float scale_factor;
   float lower_diagonal;

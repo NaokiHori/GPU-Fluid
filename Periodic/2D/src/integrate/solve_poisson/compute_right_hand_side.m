@@ -10,7 +10,7 @@ int compute_right_hand_side_initialize(
   const double lx = domain->x_coordinate.length;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/solve_poisson/compute_right_hand_side.cpp",
+      "src/integrate/solve_poisson/compute_right_hand_side.metal",
       "compute_right_hand_side",
       @{
         @"NX": @(nx),

@@ -11,7 +11,7 @@ int solve_poisson_y_data_initialize(
   const size_t ny = domain->y_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/solve_poisson/solve_poisson_y.cpp",
+      "src/integrate/solve_poisson/solve_poisson_y.metal",
       "solve_poisson_y",
       @{
         @"NX": @(nx),

@@ -9,7 +9,7 @@ int integrate_field_data_initialize(
   const NSUInteger ny = domain->y_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/predict_field/integrate_field.cpp",
+      "src/integrate/predict_field/integrate_field.metal",
       "integrate_field",
       @{
         @"NX": @(nx),

@@ -13,7 +13,7 @@ using namespace metal;
 #define ASSERT_STRUCT_OFFSET(s, prop, offset) \
   static_assert(__builtin_offsetof(s, prop) == offset, "unexpected offset of struct member")
 
-// TODO: use shared definition between host and device
+// NOTE: definition is duplicated between host and device (sizes and alignments must be identical)
 typedef struct {
   float explicit_previous;
   float explicit_current;
@@ -39,7 +39,7 @@ ASSERT_STRUCT_OFFSET(
     OFFSET_OF_RUNGE_KUTTA_COEFFICIENT_T_IMPLICIT
 );
 
-// TODO: use shared definition between host and device
+// NOTE: definition is duplicated between host and device (sizes and alignments must be identical)
 typedef struct metric {
   float scale_factor;
   float lower_diagonal;

@@ -11,7 +11,7 @@ int solve_implicit_z_data_initialize(
   const size_t nz = domain->z_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/predict_field/update_field/solve_implicit_z.cpp",
+      "src/integrate/predict_field/update_field/solve_implicit_z.metal",
       "solve_implicit_z",
       @{
         @"NX": @(nx),

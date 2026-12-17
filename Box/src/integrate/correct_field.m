@@ -9,7 +9,7 @@ int correct_field_data_initialize(
   const NSUInteger ny = domain->y_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/correct_field.cpp",
+      "src/integrate/correct_field.metal",
       "correct_field",
       @{
         @"NX": @(nx),

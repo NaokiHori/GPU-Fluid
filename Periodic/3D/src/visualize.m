@@ -26,7 +26,7 @@ int visualize_data_initialize(
   const double fov = 35. * M_PI / 180.;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/visualize.cpp",
+      "src/visualize.metal",
       "visualize",
       @{
         @"NX": @(nx),

@@ -9,7 +9,7 @@ int impose_boundary_condition_data_initialize(
   const size_t ny = domain->y_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/impose_boundary_condition.cpp",
+      "src/impose_boundary_condition.metal",
       "impose_boundary_condition_x",
       @{
         @"NX": @(nx),
@@ -22,7 +22,7 @@ int impose_boundary_condition_data_initialize(
   }
   if (0 != compute_pipeline_initialize(
       device,
-      "src/impose_boundary_condition.cpp",
+      "src/impose_boundary_condition.metal",
       "impose_boundary_condition_y",
       @{
         @"NX": @(nx),

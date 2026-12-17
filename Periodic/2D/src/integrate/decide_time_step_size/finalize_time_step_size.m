@@ -17,7 +17,7 @@ int finalize_time_step_size_data_initialize(
   const NSUInteger finalize_threadgroup_size = 256;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/decide_time_step_size/finalize_time_step_size.cpp",
+      "src/integrate/decide_time_step_size/finalize_time_step_size.metal",
       "finalize_time_step_size",
       @{
         @"NX": @(domain->x_coordinate.nitems),

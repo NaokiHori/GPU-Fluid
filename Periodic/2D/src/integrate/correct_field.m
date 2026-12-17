@@ -10,7 +10,7 @@ int correct_field_data_initialize(
   const double lx = domain->x_coordinate.length;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/correct_field.cpp",
+      "src/integrate/correct_field.metal",
       "correct_field",
       @{
         @"NX": @(nx),

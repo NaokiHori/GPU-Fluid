@@ -18,7 +18,7 @@ int compute_convective_rate_data_initialize(
   *threadgroup_depth = 4;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/decide_time_step_size/compute_convective_rate.cpp",
+      "src/integrate/decide_time_step_size/compute_convective_rate.metal",
       "compute_convective_rate",
       @{
         @"NX": @(nx),

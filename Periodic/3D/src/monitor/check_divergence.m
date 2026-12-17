@@ -19,7 +19,7 @@ int check_divergence_data_initialize(
   *threadgroup_depth = 4;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/monitor/check_divergence.cpp",
+      "src/monitor/check_divergence.metal",
       "check_divergence",
       @{
         @"NX": @(nx),

@@ -10,7 +10,7 @@ int solve_implicit_y_data_initialize(
   const size_t ny = domain->y_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/predict_field/update_field/solve_implicit_y.cpp",
+      "src/integrate/predict_field/update_field/solve_implicit_y.metal",
       "solve_implicit_y",
       @{
         @"NX": @(nx),

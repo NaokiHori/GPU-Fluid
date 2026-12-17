@@ -12,7 +12,7 @@ int solve_tridiagonal_system_data_initialize(
   const size_t nz = domain->z_coordinate.nitems;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/integrate/solve_poisson/solve_tridiagonal_system.cpp",
+      "src/integrate/solve_poisson/solve_tridiagonal_system.metal",
       "solve_tridiagonal_system",
       @{
         @"NX": @(nx),

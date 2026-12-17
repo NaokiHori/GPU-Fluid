@@ -19,7 +19,7 @@ int check_quadratic_quantity_data_initialize(
   *threadgroup_depth = 4;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/monitor/check_quadratic_quantity.cpp",
+      "src/monitor/check_quadratic_quantity.metal",
       "check_quadratic_quantity",
       @{
         @"NX": @(nx),

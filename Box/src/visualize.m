@@ -23,7 +23,7 @@ int visualize_data_initialize(
   visualize_data->height = height;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/visualize.cpp",
+      "src/visualize.metal",
       "visualize",
       @{
         @"NX": @(nx),

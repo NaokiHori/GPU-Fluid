@@ -14,7 +14,7 @@ int check_divergence_data_initialize(
   *threadgroup_height = 16;
   if (0 != compute_pipeline_initialize(
       device,
-      "src/monitor/check_divergence.cpp",
+      "src/monitor/check_divergence.metal",
       "check_divergence",
       @{
         @"NX": @(nx),

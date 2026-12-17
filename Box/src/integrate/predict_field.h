@@ -23,11 +23,19 @@ extern int predict_field_data_initialize(
     predict_field_data_t * const predict_field_data
 );
 
+// should be called once per time step (after dt is decided, before the first stage)
+extern int predict_field_prepare(
+    predict_field_data_t * const predict_field_data,
+    id<MTLComputeCommandEncoder> encoder,
+    id<MTLBuffer> mtl_buffer_dt,
+    const float diffusivity
+);
+
 extern int predict_field(
     const domain_t * const domain,
     predict_field_data_t * const predict_field_data,
     id<MTLComputeCommandEncoder> encoder,
-    const runge_kutta_coefficient_t * const runge_kutta_coefficient,
+    const size_t runge_kutta_step,
     id<MTLBuffer> mtl_buffer_dt,
     const float diffusivity,
     flow_field_t * const flow_field,

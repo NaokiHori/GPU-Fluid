@@ -58,31 +58,59 @@ static int update(
   return 0;
 }
 
+int update_field_prepare(
+    update_field_data_t * const update_field_data,
+    id<MTLComputeCommandEncoder> encoder,
+    id<MTLBuffer> mtl_buffer_dt,
+    const float diffusivity
+) {
+  const float diffusivities[N_FIELDS] = {diffusivity, diffusivity, diffusivity};
+  float off_diagonal_prefactors[N_RUNGE_KUTTA_STEPS * N_FIELDS];
+  for (size_t step = 0; step < N_RUNGE_KUTTA_STEPS; step++) {
+    for (size_t field = 0; field < N_FIELDS; field++) {
+      off_diagonal_prefactors[step * N_FIELDS + field] =
+        - 0.5f * diffusivities[field] * runge_kutta_coefficients[step].implicit;
+    }
+  }
+  if (0 != solve_implicit_x_factorize(
+      &update_field_data->solve_implicit_x_data,
+      encoder,
+      mtl_buffer_dt,
+      off_diagonal_prefactors
+  )) {
+    return 1;
+  }
+  if (0 != solve_implicit_y_factorize(
+      &update_field_data->solve_implicit_y_data,
+      encoder,
+      mtl_buffer_dt,
+      off_diagonal_prefactors
+  )) {
+    return 1;
+  }
+  return 0;
+}
+
 int update_field(
     const domain_t * const domain,
     update_field_data_t * const update_field_data,
     id<MTLComputeCommandEncoder> encoder,
-    const float runge_kutta_coefficient_implicit,
-    id<MTLBuffer> mtl_buffer_dt,
-    const float diffusivity,
+    const size_t runge_kutta_step,
     flow_field_t * const flow_field,
     flow_solver_t * const flow_solver
 ) {
-  const float off_diagonal_prefactor = - 0.5f * diffusivity * runge_kutta_coefficient_implicit;
   solve_implicit_x(
       domain,
       &update_field_data->solve_implicit_x_data,
       encoder,
-      mtl_buffer_dt,
-      off_diagonal_prefactor,
+      runge_kutta_step,
       flow_solver
   );
   solve_implicit_y(
       domain,
       &update_field_data->solve_implicit_y_data,
       encoder,
-      mtl_buffer_dt,
-      off_diagonal_prefactor,
+      runge_kutta_step,
       flow_solver
   );
   update(

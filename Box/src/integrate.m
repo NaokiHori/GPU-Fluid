@@ -49,23 +49,6 @@ int integrate(
     size_t * const step,
     double * const time
 ) {
-  const runge_kutta_coefficient_t runge_kutta_coefficients[N_RUNGE_KUTTA_STEPS] = {
-    {
-      .explicit_previous = 0. / 60.,
-      .explicit_current = 32. / 60.,
-      .implicit = 32. / 60.,
-    },
-    {
-      .explicit_previous = - 17. / 60.,
-      .explicit_current = 25. / 60.,
-      .implicit = 8. / 60.,
-    },
-    {
-      .explicit_previous = - 25. / 60.,
-      .explicit_current = 45. / 60.,
-      .implicit = 20. / 60.,
-    },
-  };
   MPSCommandBuffer * const command_buffer = [MPSCommandBuffer commandBufferFromCommandQueue:queue];
   for (size_t batch = 0; batch < batch_size; batch++) {
     for (size_t runge_kutta_step = 0; runge_kutta_step < N_RUNGE_KUTTA_STEPS; runge_kutta_step++) {
@@ -83,12 +66,21 @@ int integrate(
             [encoder endEncoding];
             return 1;
           }
+          if (0 != predict_field_prepare(
+              &integrate_data->predict_field_data,
+              encoder,
+              mtl_buffer_dt,
+              diffusivity
+          )) {
+            [encoder endEncoding];
+            return 1;
+          }
         }
         if (0 != predict_field(
             domain,
             &integrate_data->predict_field_data,
             encoder,
-            runge_kutta_coefficients + runge_kutta_step,
+            runge_kutta_step,
             mtl_buffer_dt,
             diffusivity,
             flow_field,

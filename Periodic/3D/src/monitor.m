@@ -33,7 +33,7 @@ static int process_on_gpu(
     const domain_t * const domain,
     const flow_field_t * const flow_field
 ) {
-  MPSCommandBuffer * const command_buffer = [queue commandBuffer];
+  id<MTLCommandBuffer> command_buffer = [queue commandBuffer];
   id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
   process_on_gpu_check_divergence(
       encoder,

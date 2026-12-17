@@ -86,7 +86,7 @@ int main(
   }
   // impose boundary condition on the initial field
   {
-    MPSCommandBuffer * const command_buffer = [queue commandBuffer];
+    id<MTLCommandBuffer> command_buffer = [queue commandBuffer];
     id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
     impose_boundary_condition(
         &domain,

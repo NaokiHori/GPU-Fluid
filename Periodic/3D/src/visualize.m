@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <math.h>
 #include <stdio.h>
+#include "parameter.h"
 #include "shared_buffer.h"
 #include "./visualize.h"
 
@@ -23,7 +24,7 @@ int visualize_data_initialize(
   const double lz = domain->z_coordinate.length;
   visualize_data->width = width;
   visualize_data->height = height;
-  const double fov = 35. * M_PI / 180.;
+  const double fov = 35. * PI / 180.;
   if (0 != compute_pipeline_initialize(
       device,
       "src/visualize.metal",
@@ -155,7 +156,7 @@ int visualize(
 ) {
   id<MTLCommandBuffer> command_buffer = [queue commandBuffer];
   id<MTLComputeCommandEncoder> encoder = [command_buffer computeCommandEncoder];
-  process_on_gpu_visualize(encoder, domain, visualize_data, 2. * M_PI * index / 600, flow_field);
+  process_on_gpu_visualize(encoder, domain, visualize_data, 2. * PI * index / 600, flow_field);
   [encoder endEncoding];
   [command_buffer commit];
   [command_buffer waitUntilCompleted];

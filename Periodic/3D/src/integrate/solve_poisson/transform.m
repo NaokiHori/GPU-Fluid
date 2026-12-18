@@ -1,4 +1,5 @@
 #include "memory.h"
+#include "parameter.h"
 #include "./transform.h"
 
 static int transform_initialize(
@@ -88,10 +89,10 @@ int transform_data_initialize(
   *x_eigenvalues = memory_alloc(nxh, sizeof(double));
   *y_eigenvalues = memory_alloc(ny, sizeof(double));
   for (size_t n = 0; n < nxh; n++) {
-    (*x_eigenvalues)[n] = - pow(2. / lx * nx * sin(M_PI * n / nx), 2.);
+    (*x_eigenvalues)[n] = - pow(2. / lx * nx * sin(PI * n / nx), 2.);
   }
   for (size_t n = 0; n < ny; n++) {
-    (*y_eigenvalues)[n] = - pow(2. / ly * ny * sin(M_PI * n / ny), 2.);
+    (*y_eigenvalues)[n] = - pow(2. / ly * ny * sin(PI * n / ny), 2.);
   }
   if (0 != transform_initialize(
       graph,

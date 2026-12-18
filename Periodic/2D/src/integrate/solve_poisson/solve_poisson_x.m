@@ -1,4 +1,5 @@
 #include "memory.h"
+#include "parameter.h"
 #include "./solve_poisson_x.h"
 
 static int fft_plan_initialize(
@@ -82,7 +83,7 @@ int solve_poisson_x_data_initialize(
   double ** const eigenvalues = &solve_poisson_x_data->eigenvalues;
   *eigenvalues = memory_alloc(nxh, sizeof(double));
   for (size_t n = 0; n < nxh; n++) {
-    (*eigenvalues)[n] = - pow(2. / lx * nx * sin(M_PI * n / nx), 2.);
+    (*eigenvalues)[n] = - pow(2. / lx * nx * sin(PI * n / nx), 2.);
   }
   MPSGraph ** const graph = &solve_poisson_x_data->graph;
   *graph = [MPSGraph new];
